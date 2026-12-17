@@ -1,0 +1,2265 @@
+<!DOCTYPE html>
+<html lang="ja" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CINE DIAGNOSIS - あなたに贈る運命の3本</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Noto+Sans+JP:wght@300;400;500;700&family=Noto+Serif+JP:wght@500;700&family=Playfair+Display:ital,wght@0,600;1,500&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans JP"', 'sans-serif'],
+            serif: ['"Noto Serif JP"', '"Playfair Display"', '"Cinzel"', 'serif'],
+            display: ['"Cinzel"', '"Playfair Display"', 'serif']
+          },
+          colors: {
+            obsidian: '#070709',
+            charcoal: '#111116',
+            panel: '#17171f',
+            rim: '#2b2b38',
+            champagne: '#d8b45a',
+            champagneLight: '#f3dc99',
+            champagneDark: '#947428',
+            ivory: '#f5f4f0',
+            ash: '#a1a1aa'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #070709;
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(216, 180, 90, 0.11) 0%, transparent 52%),
+        radial-gradient(circle at 82% 85%, rgba(216, 180, 90, 0.05) 0%, transparent 45%);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .fade-enter {
+      animation: fadeEnter 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .fade-exit {
+      animation: fadeExit 0.18s ease-in forwards;
+    }
+
+    @keyframes fadeEnter {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeExit {
+      from { opacity: 1; transform: translateY(0); }
+      to { opacity: 0; transform: translateY(-6px); }
+    }
+
+    .champagne-text {
+      background: linear-gradient(135deg, #f3dc99 0%, #d8b45a 52%, #a8832c 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .champagne-glow {
+      box-shadow: 0 0 28px rgba(216, 180, 90, 0.14);
+    }
+
+    .choice-btn {
+      transition: transform 0.16s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.16s ease, background-color 0.16s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .choice-btn:active {
+      transform: scale(0.95);
+    }
+  </style>
+</head>
+<body class="text-ivory font-sans antialiased flex flex-col items-center justify-center p-4 sm:p-6">
+  <main id="app" class="w-full max-w-2xl mx-auto">
+    <!-- 1. スタート画面 -->
+    <section id="start-screen" class="fade-enter text-center py-8 sm:py-12 px-5 sm:px-10 rounded-2xl bg-charcoal/95 border border-rim shadow-2xl champagne-glow">
+      <div class="inline-flex items-center justify-center w-14 h-14 rounded-full bg-panel border border-champagne/40 mb-5">
+        <svg class="w-7 h-7 text-champagne" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 4v16M17 4v16M3 8h4m10 0h4M3 12h18M3 16h4m10 0h4M4 20h16a1 1 0 001-1V5a1 1 0 00-1-1H4a1 1 0 00-1 1v14a1 1 0 001 1z"></path>
+        </svg>
+      </div>
+
+      <p class="font-display tracking-[0.26em] text-xs text-champagne uppercase mb-2">Private Cinema Curator</p>
+      <h1 class="text-3xl sm:text-4xl font-serif font-bold tracking-wide champagne-text mb-2">CINE DIAGNOSIS</h1>
+      <p class="text-base sm:text-lg font-medium text-ivory mb-5">あなたに贈る運命の3本</p>
+
+      <p class="text-sm text-ash leading-relaxed max-w-md mx-auto mb-7">
+        最大20問の「〇｜△｜✕」からあなたの感性と苦手な要素を多角的に分析し、国内外の名作・隠れた傑作から本当に合う3作品を導き出します。
+      </p>
+
+      <div class="flex flex-wrap justify-center gap-2.5 text-xs text-ash mb-8">
+        <span class="px-3 py-1 rounded-full bg-panel border border-rim">〇 好き・当てはまる</span>
+        <span class="px-3 py-1 rounded-full bg-panel border border-rim">△ どちらでもいい</span>
+        <span class="px-3 py-1 rounded-full bg-panel border border-rim">✕ 嫌い・当てはまらない</span>
+      </div>
+
+      <button id="start-btn" type="button" class="w-full sm:w-auto px-10 py-4 rounded-xl bg-gradient-to-r from-champagneDark via-champagne to-champagneDark text-obsidian font-bold text-base tracking-wider shadow-lg hover:brightness-110 transition-all cursor-pointer">
+        診断をはじめる
+      </button>
+    </section>
+
+    <!-- 2. 質問画面（質問中は質問文と「〇｜△｜✕」の回答ボタンのみを表示） -->
+    <section id="question-screen" class="hidden py-10 sm:py-14 px-5 sm:px-10 rounded-2xl bg-charcoal/95 border border-rim shadow-2xl">
+      <div id="question-stage" class="fade-enter flex flex-col items-center justify-center min-h-[260px] sm:min-h-[300px]">
+        <h2 id="question-text" class="text-xl sm:text-2xl font-serif font-bold text-ivory text-center leading-relaxed max-w-lg mb-10"></h2>
+
+        <div class="grid grid-cols-3 gap-3 sm:gap-5 w-full max-w-md" role="group" aria-label="回答選択">
+          <button type="button" data-answer="yes" class="choice-btn answer-btn flex flex-col items-center justify-center py-5 sm:py-6 rounded-xl bg-panel border border-rim hover:border-champagne hover:bg-champagne/10 cursor-pointer group">
+            <span class="text-4xl sm:text-5xl font-bold text-champagne group-hover:scale-105 transition-transform">〇</span>
+          </button>
+
+          <button type="button" data-answer="neutral" class="choice-btn answer-btn flex flex-col items-center justify-center py-5 sm:py-6 rounded-xl bg-panel border border-rim hover:border-zinc-400 hover:bg-zinc-800/60 cursor-pointer group">
+            <span class="text-4xl sm:text-5xl font-bold text-zinc-300 group-hover:scale-105 transition-transform">△</span>
+          </button>
+
+          <button type="button" data-answer="no" class="choice-btn answer-btn flex flex-col items-center justify-center py-5 sm:py-6 rounded-xl bg-panel border border-rim hover:border-rose-400/70 hover:bg-rose-950/30 cursor-pointer group">
+            <span class="text-4xl sm:text-5xl font-bold text-rose-400 group-hover:scale-105 transition-transform">✕</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 結果画面 -->
+    <section id="result-screen" class="hidden fade-enter space-y-6">
+      <div class="text-center py-7 px-5 sm:px-8 rounded-2xl bg-charcoal/95 border border-rim shadow-2xl">
+        <p class="font-display tracking-[0.24em] text-xs text-champagne uppercase mb-2">Selection Complete</p>
+        <h2 class="text-2xl sm:text-3xl font-serif font-bold champagne-text mb-4">あなたに贈る運命の3本</h2>
+
+        <div class="bg-panel/90 border border-champagne/30 rounded-xl p-4 sm:p-5 text-left max-w-xl mx-auto">
+          <p id="viewer-archetype" class="text-xs font-bold text-champagne tracking-wider mb-1"></p>
+          <p id="profile-summary" class="text-sm text-zinc-200 leading-relaxed"></p>
+        </div>
+      </div>
+
+      <div id="movies-container" class="space-y-5"></div>
+
+      <div class="py-6 px-5 sm:px-8 rounded-2xl bg-charcoal/95 border border-rim shadow-2xl space-y-5">
+        <div class="flex flex-col sm:flex-row gap-3 justify-center items-center">
+          <button id="share-x-btn" type="button" class="w-full sm:w-auto flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-ivory text-obsidian font-bold text-sm hover:bg-zinc-200 transition-all cursor-pointer">
+            <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+            <span>Xで結果をシェア</span>
+          </button>
+
+          <button id="copy-btn" type="button" class="w-full sm:w-auto flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-panel border border-champagne/40 text-champagneLight font-medium text-sm hover:bg-champagne/10 transition-all cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+            <span id="copy-btn-text">結果をコピー</span>
+          </button>
+
+          <button id="retry-btn" type="button" class="w-full sm:w-auto flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-transparent border border-rim text-ash font-medium text-sm hover:text-ivory hover:border-zinc-500 transition-all cursor-pointer">
+            もう一度診断する
+          </button>
+        </div>
+
+        <div class="pt-4 border-t border-rim/70 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-ash">
+          <span>Selected by <span class="text-zinc-300 font-medium">@meisaku_saishu</span></span>
+          <a id="follow-creator-link" href="https://x.com/meisaku_saishu" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-champagneLight hover:text-champagne transition-colors">
+            <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+            <span>@meisaku_saishu をフォロー</span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 px-5 py-2.5 rounded-full bg-champagne text-obsidian font-bold text-sm shadow-xl opacity-0 pointer-events-none transition-opacity duration-300 z-50">
+    クリップボードにコピーしました
+  </div>
+
+  <script>
+    // =========================================================================
+    // 公開設定（必要に応じて公開URLを書き換えてください）
+    // =========================================================================
+    const CREATOR_HANDLE = '@meisaku_saishu';
+    const CREATOR_URL = 'https://x.com/meisaku_saishu';
+    const APP_SHARE_URL = ''; // 例: 'https://your-username.github.io/cine-diagnosis/'
+
+    // =========================================================================
+    // 内蔵分割パック（core / drama_mystery / scifi_fantasy / classics）
+    // 外部JSONに依存せず単一ファイル内で全パックを即時統合します。
+    // =========================================================================
+    const MOVIE_PACKS = {
+      core: [
+        {
+          id: 'shawshank',
+          title: 'ショーシャンクの空に',
+          originalTitle: 'The Shawshank Redemption',
+          year: '1994年',
+          country: 'アメリカ',
+          genre: 'ドラマ',
+          tags: { emotional: 3, friendship: 2, twist: 1, bright: 1, classic: 1, indie: -1 },
+          avoidTags: { gore: -1 },
+          reasonFocus: '絶望の中でも希望と尊厳を手放さない静かな強さと友情の軌跡が、観賞後に深く澄んだカタルシスをもたらすためです。'
+        },
+        {
+          id: 'drive_my_car',
+          title: 'ドライブ・マイ・カー',
+          originalTitle: 'Drive My Car',
+          year: '2021年',
+          country: '日本',
+          genre: 'ドラマ',
+          tags: { slow: 3, emotional: 2, solitude: 2, realism: 2, indie: 2 },
+          avoidTags: { slow_burn: -2 },
+          reasonFocus: '喪失を抱えたまま他者と対話を重ねていく静謐な時間と、余白のある語り口があなたの感性と深く響き合うためです。'
+        },
+        {
+          id: 'little_miss_sunshine',
+          title: 'リトル・ミス・サンシャイン',
+          originalTitle: 'Little Miss Sunshine',
+          year: '2006年',
+          country: 'アメリカ',
+          genre: 'コメディ・ドラマ',
+          tags: { humor: 3, bright: 2, friendship: 2, emotional: 2, indie: 2 },
+          avoidTags: { bleak: -3, gore: -2 },
+          reasonFocus: '不器用でバラバラな家族がワンボックスカーで旅をする中で生まれる温かい連帯とユーモアが、肩の力を抜いて楽しめるためです。'
+        },
+        {
+          id: 'before_sunrise',
+          title: 'ビフォア・サンライズ 恋人までの距離',
+          originalTitle: 'Before Sunrise',
+          year: '1995年',
+          country: 'アメリカ・オーストリア',
+          genre: 'ロマンス・ドラマ',
+          tags: { romance: 3, emotional: 2, realism: 2, slow: 1, indie: 2 },
+          avoidTags: { gore: -2 },
+          reasonFocus: 'ウィーンの街を歩きながら交わされる瑞々しく知的な会話と、限られた時間の切なさが純粋な余韻を残すためです。'
+        },
+        {
+          id: 'sing_street',
+          title: 'シング・ストリート 未来へのうた',
+          originalTitle: 'Sing Street',
+          year: '2016年',
+          country: 'アイルランド・イギリス・アメリカ',
+          genre: '音楽・青春・ロマンス',
+          tags: { music: 3, bright: 2, emotional: 2, friendship: 2, indie: 1 },
+          avoidTags: { bleak: -3, gore: -2 },
+          reasonFocus: '80年代の音楽への愛と、仲間と音を鳴らす高揚感がストレートに胸を打ち、観終わったあとに前向きな熱が残るためです。'
+        },
+        {
+          id: 'whiplash',
+          title: 'セッション',
+          originalTitle: 'Whiplash',
+          year: '2014年',
+          country: 'アメリカ',
+          genre: '音楽・ドラマ',
+          tags: { music: 3, dark: 2, intellectual: 1, emotional: 2, indie: 2 },
+          avoidTags: { gore: -1 },
+          reasonFocus: '狂気的なまでの集中と師弟のぶつかり合いが、鋭利な編集とドラムのリズムによって圧倒的な緊張感を生むためです。'
+        },
+        {
+          id: 'about_time',
+          title: 'アバウト・タイム 〜愛おしい時間について〜',
+          originalTitle: 'About Time',
+          year: '2013年',
+          country: 'イギリス',
+          genre: 'ロマンス・ファンタジー・ドラマ',
+          tags: { romance: 3, emotional: 2, bright: 2, scifi: 1, humor: 1 },
+          avoidTags: { dark: -2, bleak: -3, gore: -2 },
+          reasonFocus: '特別な力よりも日常の何気ない一瞬を大切に味わう姿勢が、観終わったあとに温かく優しい余韻を残すためです。'
+        },
+        {
+          id: 'mad_max_fury_road',
+          title: 'マッドマックス 怒りのデス・ロード',
+          originalTitle: 'Mad Max: Fury Road',
+          year: '2015年',
+          country: 'オーストラリア・アメリカ',
+          genre: 'アクション・SF',
+          tags: { action: 3, visual: 2, music: 2, scifi: 1, dark: 1 },
+          avoidTags: { slow_burn: -3 },
+          reasonFocus: '説明を削ぎ落とした純粋な疾走感と画面設計の密度が、観賞中に圧倒的な没入と爽快感をもたらすためです。'
+        },
+        {
+          id: 'grand_budapest_hotel',
+          title: 'グランド・ブダペスト・ホテル',
+          originalTitle: 'The Grand Budapest Hotel',
+          year: '2014年',
+          country: 'アメリカ・ドイツ',
+          genre: 'コメディ・アドベンチャー',
+          tags: { visual: 3, humor: 2, surreal: 2, friendship: 2, indie: 2 },
+          avoidTags: { gore: -1 },
+          reasonFocus: 'シンメトリーな構図と色彩設計、洒脱なユーモアと師弟の絆が、おとぎ話のような洗練された世界観を作るためです。'
+        },
+        {
+          id: 'perfect_days',
+          title: 'PERFECT DAYS',
+          originalTitle: 'Perfect Days',
+          year: '2023年',
+          country: '日本・ドイツ',
+          genre: 'ドラマ',
+          tags: { slow: 3, solitude: 2, music: 2, visual: 2, realism: 2, indie: 2 },
+          avoidTags: { slow_burn: -2 },
+          reasonFocus: '木漏れ日やカセットテープの音楽、繰り返される日々の小さな豊かさが、静かに心を整えてくれるためです。'
+        },
+        {
+          id: 'past_lives',
+          title: 'パスト ライブス／再会',
+          originalTitle: 'Past Lives',
+          year: '2023年',
+          country: 'アメリカ・韓国',
+          genre: 'ロマンス・ドラマ',
+          tags: { romance: 3, emotional: 2, slow: 2, solitude: 2, indie: 2 },
+          avoidTags: { gore: -2 },
+          reasonFocus: '時間と距離を越えて再会した二人の静かな対話から、選ばなかった人生への切なさと愛おしさが立ち上がるためです。'
+        },
+        {
+          id: 'aftersun',
+          title: 'アフターサン',
+          originalTitle: 'Aftersun',
+          year: '2022年',
+          country: 'イギリス・アメリカ',
+          genre: 'ドラマ',
+          tags: { emotional: 3, solitude: 2, slow: 2, visual: 2, indie: 2 },
+          avoidTags: { slow_burn: -2, bleak: -2 },
+          reasonFocus: '父と過ごした夏の記憶の断片が、時間差で胸に迫る深い切なさと繊細な余韻を残すためです。'
+        },
+        {
+          id: 'look_back',
+          title: 'ルックバック',
+          originalTitle: 'Look Back',
+          year: '2024年',
+          country: '日本',
+          genre: 'アニメ・ドラマ・青春',
+          tags: { emotional: 3, friendship: 2, indie: 2, visual: 2, realism: 1 },
+          avoidTags: { gore: -2 },
+          reasonFocus: '創作に没頭した二人の少女の歳月と絆が、短い尺の中に濃密な熱量と忘れがたい余韻を刻むためです。'
+        },
+        {
+          id: 'green_book',
+          title: 'グリーンブック',
+          originalTitle: 'Green Book',
+          year: '2018年',
+          country: 'アメリカ',
+          genre: 'ドラマ・コメディ',
+          tags: { friendship: 3, emotional: 2, humor: 2, bright: 1, music: 1 },
+          avoidTags: { bleak: -3, gore: -1 },
+          reasonFocus: '正反対の二人が旅路を重ねることで互いの世界を広げ、確かな信頼と温かさを築いていく展開が心地よいためです。'
+        },
+        {
+          id: 'begin_again',
+          title: 'はじまりのうた',
+          originalTitle: 'Begin Again',
+          year: '2013年',
+          country: 'アメリカ',
+          genre: '音楽・ドラマ・ロマンス',
+          tags: { music: 3, bright: 2, emotional: 2, humor: 1, indie: 1 },
+          avoidTags: { bleak: -3, gore: -2 },
+          reasonFocus: '街角で生まれるメロディと、傷ついた人々が音楽を通して再び前を向く爽やかな解放感があるためです。'
+        },
+        {
+          id: 'manchester_by_the_sea',
+          title: 'マンチェスター・バイ・ザ・シー',
+          originalTitle: 'Manchester by the Sea',
+          year: '2016年',
+          country: 'アメリカ',
+          genre: 'ドラマ',
+          tags: { realism: 3, emotional: 2, solitude: 2, slow: 2, indie: 2 },
+          avoidTags: { bleak: -2 },
+          reasonFocus: '安易な救いや感傷に逃げず、過去を抱えたまま生き続けるリアルな重みを誠実に描き切っているためです。'
+        },
+        {
+          id: 'call_me_by_your_name',
+          title: '君の名前で僕を呼んで',
+          originalTitle: 'Call Me by Your Name',
+          year: '2017年',
+          country: 'イタリア・フランス・ブラジル・アメリカ',
+          genre: 'ロマンス・ドラマ',
+          tags: { romance: 3, emotional: 2, visual: 2, slow: 2, indie: 2 },
+          avoidTags: { gore: -2 },
+          reasonFocus: '夏の光と空気の中で芽生える初恋の陶酔と喪失の痛みが、繊細な感情描写とラストの眼差しに凝縮されているためです。'
+        },
+        {
+          id: 'everything_everywhere',
+          title: 'エブリシング・エブリウェア・オール・アット・ワンス',
+          originalTitle: 'Everything Everywhere All at Once',
+          year: '2022年',
+          country: 'アメリカ',
+          genre: 'SF・アクション・コメディ',
+          tags: { scifi: 2, action: 2, surreal: 2, humor: 2, emotional: 2 },
+          avoidTags: { slow_burn: -3 },
+          reasonFocus: '予測不能なマルチバースの躍動とカオスなユーモアの奥に、家族への切実な眼差しが息づいているためです。'
+        },
+        {
+          id: 'top_gun_maverick',
+          title: 'トップガン マーヴェリック',
+          originalTitle: 'Top Gun: Maverick',
+          year: '2022年',
+          country: 'アメリカ',
+          genre: 'アクション・ドラマ',
+          tags: { action: 3, emotional: 2, friendship: 1, bright: 1, classic: 1 },
+          avoidTags: { slow_burn: -3 },
+          reasonFocus: '実写の臨場感あふれるフライト描写と、世代を超えた絆・覚悟のドラマが真っ直ぐに胸を打つためです。'
+        },
+        {
+          id: 'kirishima',
+          title: '桐島、部活やめるってよ',
+          originalTitle: 'The Kirishima Thing',
+          year: '2012年',
+          country: '日本',
+          genre: '青春・ドラマ',
+          tags: { realism: 2, twist: 1, friendship: 1, indie: 1, emotional: 1 },
+          avoidTags: { gore: -2 },
+          reasonFocus: 'それぞれの居場所や本音を抱えた群像の視点が交差し、青春の空気感とほろ苦い余韻を生むためです。'
+        },
+        {
+          id: 'kamome_diner',
+          title: 'かもめ食堂',
+          originalTitle: 'Kamome Diner',
+          year: '2006年',
+          country: '日本',
+          genre: 'ドラマ・コメディ',
+          tags: { slow: 2, bright: 2, humor: 1, solitude: 1, indie: 2 },
+          avoidTags: { gore: -2 },
+          reasonFocus: '気負わず自分のペースで生きる人々の穏やかな交流と北欧の空気感が、静かな安らぎを与えるためです。'
+        },
+        {
+          id: 'jojo_rabbit',
+          title: 'ジョジョ・ラビット',
+          originalTitle: 'Jojo Rabbit',
+          year: '2019年',
+          country: 'アメリカ・ニュージーランド・チェコ',
+          genre: 'コメディ・ドラマ',
+          tags: { humor: 2, emotional: 2, friendship: 2, bright: 1, indie: 1 },
+          avoidTags: { gore: -2 },
+          reasonFocus: '少年のまなざしを通して偏見や狂気をユーモアと優しさで描き、笑いと切なさが交錯するためです。'
+        },
+        {
+          id: 'coda',
+          title: 'コーダ あいのうた',
+          originalTitle: 'CODA',
+          year: '2021年',
+          country: 'アメリカ・フランス・カナダ',
+          genre: 'ドラマ・音楽・青春',
+          tags: { music: 3, emotional: 2, bright: 2, friendship: 2, realism: 1 },
+          avoidTags: { dark: -2, bleak: -3, gore: -2 },
+          reasonFocus: '家族への深い愛と自分の声で表現する勇気が重なり、歌声が温かな希望となって響くためです。'
+        },
+        {
+          id: 'swallowtail_or_linda',
+          title: 'リンダ リンダ リンダ',
+          originalTitle: 'Linda Linda Linda',
+          year: '2005年',
+          country: '日本',
+          genre: '青春・音楽・ドラマ',
+          tags: { music: 2, friendship: 2, bright: 2, humor: 1, indie: 2 },
+          avoidTags: { dark: -2, bleak: -3, gore: -2 },
+          reasonFocus: '限られた時間の中で音を合わせる不器用さと瑞々しさが、飾り気のない青春の輝きを放つためです。'
+        },
+        {
+          id: 'swing_girls',
+          title: 'スウィングガールズ',
+          originalTitle: 'Swing Girls',
+          year: '2004年',
+          country: '日本',
+          genre: 'コメディ・音楽・青春',
+          tags: { music: 2, humor: 2, bright: 2, friendship: 2, classic: 1 },
+          avoidTags: { dark: -2, bleak: -3, gore: -2 },
+          reasonFocus: '軽快なリズムと底抜けの明るさ、仲間と音を合わせる高揚感が、観終わったあとに晴れやかな気分を残すためです。'
+        },
+        {
+          id: 'wolf_children',
+          title: '狼こどもの雨と雪',
+          originalTitle: 'Wolf Children',
+          year: '2012年',
+          country: '日本',
+          genre: 'アニメ・ドラマ・ファンタジー',
+          tags: { emotional: 3, visual: 2, realism: 1, bright: 1 },
+          avoidTags: { gore: -2 },
+          reasonFocus: '異なる本性を宿す子どもたちを見守り育てる母の長い年月と、それぞれの選択が温かく胸に残るためです。'
+        },
+        {
+          id: 'a_silent_voice',
+          title: '聲の形',
+          originalTitle: 'A Silent Voice',
+          year: '2016年',
+          country: '日本',
+          genre: 'アニメ・ドラマ・青春',
+          tags: { emotional: 3, realism: 2, solitude: 1, visual: 2 },
+          avoidTags: { gore: -2 },
+          reasonFocus: '過去の過ちや伝わらない想いと向き合いながら、他者と再び繋がろうとする心の機微が丁寧に描かれているためです。'
+        },
+        {
+          id: 'liz_and_the_blue_bird',
+          title: 'リズと青い鳥',
+          originalTitle: 'Liz and the Blue Bird',
+          year: '2018年',
+          country: '日本',
+          genre: 'アニメ・ドラマ・音楽',
+          tags: { slow: 3, visual: 2, music: 2, emotional: 2, friendship: 2, indie: 2 },
+          avoidTags: { slow_burn: -2, gore: -2 },
+          reasonFocus: '少女たちの繊細な距離感とすれ違いが、光や息遣い、木管の響きによって詩的に紡がれているためです。'
+        },
+        {
+          id: 'midnight_in_paris_or_moonrise',
+          title: 'ムーンライズ・キングダム',
+          originalTitle: 'Moonrise Kingdom',
+          year: '2012年',
+          country: 'アメリカ',
+          genre: 'コメディ・ドラマ・ロマンス',
+          tags: { visual: 2, humor: 2, romance: 2, indie: 2, bright: 1 },
+          avoidTags: { gore: -2 },
+          reasonFocus: '小さな島で駆け落ちする少年少女の冒険が、緻密な美術と軽やかなユーモアで愛おしく描かれているためです。'
+        },
+        {
+          id: 'night_on_the_galactic_or_maquia',
+          title: 'さよならの朝に約束の花をかざろう',
+          originalTitle: 'Maquia: When the Promised Flower Blooms',
+          year: '2018年',
+          country: '日本',
+          genre: 'アニメ・ファンタジー・ドラマ',
+          tags: { emotional: 3, visual: 2, music: 2, solitude: 1 },
+          avoidTags: { gore: -2 },
+          reasonFocus: '歳を取らない一族の少女が人の子を育て上げる時間の流れと母性の軌跡が、深い涙と余韻を生むためです。'
+        },
+        {
+          id: 'kimi_no_iro',
+          title: 'きみの色',
+          originalTitle: 'The Colors Within',
+          year: '2024年',
+          country: '日本',
+          genre: 'アニメ・音楽・青春',
+          tags: { music: 2, visual: 2, friendship: 2, bright: 2, indie: 1 },
+          avoidTags: { dark: -2, bleak: -3, gore: -2 },
+          reasonFocus: '迷いを抱えた若者たちが音楽でつながり、軽やかで優しい青春のきらめきを描いているためです。'
+        },
+        {
+          id: 'shoplifters',
+          title: '万引き家族',
+          originalTitle: 'Shoplifters',
+          year: '2018年',
+          country: '日本',
+          genre: 'ドラマ',
+          tags: { realism: 3, emotional: 2, friendship: 2, slow: 2, indie: 2 },
+          avoidTags: {},
+          reasonFocus: '血縁を超えた共同体のぬくもりと社会の周縁にある現実が、押し付けがましさのない繊細な演出で描かれているためです。'
+        },
+        {
+          id: 'like_father_like_son',
+          title: 'そして父になる',
+          originalTitle: 'Like Father, Like Son',
+          year: '2013年',
+          country: '日本',
+          genre: 'ドラマ',
+          tags: { realism: 2, emotional: 2, slow: 1, intellectual: 1 },
+          avoidTags: { gore: -2 },
+          reasonFocus: '「血か、時間か」という普遍的で切実な問いを、二組の家族のすれ違いを通して丁寧に描いているためです。'
+        },
+        {
+          id: '100_yen_love',
+          title: '百円の恋',
+          originalTitle: '100 Yen Love',
+          year: '2014年',
+          country: '日本',
+          genre: 'ドラマ・スポーツ',
+          tags: { realism: 2, emotional: 2, solitude: 2, indie: 2, dark: 1 },
+          avoidTags: { gore: -1 },
+          reasonFocus: 'くすぶっていた日常から一歩踏み出す瞬間の生々しさと熱量が、力強い余韻を残すためです。'
+        },
+        {
+          id: 'josee_tiger_fish',
+          title: 'ジョゼと虎と魚たち',
+          originalTitle: 'Josee, the Tiger and the Fish',
+          year: '2003年',
+          country: '日本',
+          genre: 'ロマンス・ドラマ',
+          tags: { romance: 2, emotional: 2, realism: 2, classic: 1, indie: 1 },
+          avoidTags: { gore: -2 },
+          reasonFocus: '触れ合うことで生まれる喜びと切なさ、現実のほろ苦さが瑞々しく胸に残るためです。'
+        },
+        {
+          id: 'frances_ha',
+          title: 'フランシス・ハ',
+          originalTitle: 'Frances Ha',
+          year: '2012年',
+          country: 'アメリカ・ブラジル',
+          genre: 'ドラマ・コメディ',
+          tags: { indie: 3, humor: 2, friendship: 2, visual: 2, realism: 2 },
+          avoidTags: { gore: -2 },
+          reasonFocus: '夢と現実の狭間で不器用にもがく姿が、モノクロームの軽快なテンポと愛嬌で描かれているためです。'
+        },
+        {
+          id: 'lady_bird',
+          title: 'レディ・バード',
+          originalTitle: 'Lady Bird',
+          year: '2017年',
+          country: 'アメリカ',
+          genre: 'ドラマ・コメディ・青春',
+          tags: { emotional: 2, humor: 2, realism: 2, indie: 2, friendship: 1 },
+          avoidTags: { gore: -2 },
+          reasonFocus: '反発し合いながらも深い愛で結ばれた母と娘の青春が、等身大のユーモアと切なさで描かれているためです。'
+        },
+        {
+          id: 'little_women_2019',
+          title: 'ストーリー・オブ・マイ・ライフ／わたしの若草物語',
+          originalTitle: 'Little Women',
+          year: '2019年',
+          country: 'アメリカ',
+          genre: 'ドラマ・ロマンス',
+          tags: { emotional: 2, friendship: 2, bright: 1, indie: 1, intellectual: 1 },
+          avoidTags: { gore: -2 },
+          reasonFocus: '四姉妹それぞれの夢と自立、家族への愛が、生き生きとした構成と情熱で描かれているためです。'
+        },
+        {
+          id: 'pride_and_prejudice_2005',
+          title: 'プライドと偏見',
+          originalTitle: 'Pride & Prejudice',
+          year: '2005年',
+          country: 'イギリス・フランス',
+          genre: 'ロマンス・ドラマ',
+          tags: { romance: 3, visual: 2, emotional: 2, humor: 1, indie: 1 },
+          avoidTags: { dark: -2, gore: -2 },
+          reasonFocus: '誤解やプライドを越えて惹かれ合う心の変化が、自然光の風景とピアノの旋律で美しく描かれているためです。'
+        },
+        {
+          id: 'good_will_hunting',
+          title: 'グッド・ウィル・ハンティング／旅立ち',
+          originalTitle: 'Good Will Hunting',
+          year: '1997年',
+          country: 'アメリカ',
+          genre: 'ドラマ',
+          tags: { emotional: 3, friendship: 2, intellectual: 2, realism: 1, classic: 2 },
+          avoidTags: { gore: -2 },
+          reasonFocus: '天才的な知性と心の傷を抱えた青年が、対話と友情によって自分の人生を選び取る力強さがあるためです。'
+        }
+      ],
+      drama_mystery: [
+        {
+          id: 'parasite',
+          title: 'パラサイト 半地下の家族',
+          originalTitle: 'Parasite',
+          year: '2019年',
+          country: '韓国',
+          genre: 'スリラー・ブラックコメディ・ドラマ',
+          tags: { twist: 3, dark: 2, intellectual: 2, mystery: 2, humor: 1, visual: 2 },
+          avoidTags: { gore: -1 },
+          reasonFocus: '軽妙なテンポから予測不能な展開へと一気に引き込む緻密な脚本と、社会風刺の鋭さが際立つためです。'
+        },
+        {
+          id: 'knives_out',
+          title: 'ナイブズ・アウト／名探偵と刃の館の秘密',
+          originalTitle: 'Knives Out',
+          year: '2019年',
+          country: 'アメリカ',
+          genre: 'ミステリー・コメディ',
+          tags: { twist: 3, intellectual: 2, mystery: 2, humor: 2, bright: 1 },
+          avoidTags: { gore: -1, slow_burn: -1 },
+          reasonFocus: '王道のミステリー構造に巧みな伏線回収と軽妙な掛け合いを組み合わせ、知的な謎解きの快感をもたらすためです。'
+        },
+        {
+          id: 'gone_girl',
+          title: 'ゴーン・ガール',
+          originalTitle: 'Gone Girl',
+          year: '2014年',
+          country: 'アメリカ',
+          genre: 'ミステリー・スリラー・ドラマ',
+          tags: { twist: 3, dark: 2, mystery: 2, intellectual: 2, visual: 1 },
+          avoidTags: { gore: -1 },
+          reasonFocus: '夫婦関係の仮面が剥がれ落ちる過程と二転三転する語り口が、冷ややかな皮肉と緊迫感を生むためです。'
+        },
+        {
+          id: 'shutter_island',
+          title: 'シャッター アイランド',
+          originalTitle: 'Shutter Island',
+          year: '2010年',
+          country: 'アメリカ',
+          genre: 'ミステリー・スリラー・ドラマ',
+          tags: { twist: 3, mystery: 2, dark: 2, visual: 2, emotional: 1 },
+          avoidTags: { gore: -1 },
+          reasonFocus: '孤島の療養所で記憶と現実が揺らぎ続けるゴシックな緊張感と、切ない真相が深い余韻を残すためです。'
+        },
+        {
+          id: 'zodiac',
+          title: 'ゾディアック',
+          originalTitle: 'Zodiac',
+          year: '2007年',
+          country: 'アメリカ',
+          genre: 'ミステリー・犯罪・ドラマ',
+          tags: { mystery: 3, intellectual: 2, realism: 2, slow: 2, indie: 2 },
+          avoidTags: { gore: -1 },
+          reasonFocus: '未解決事件の謎に人生をすり減らしていく人々の執念を、克明なディテールと静かな緊迫感で追うためです。'
+        },
+        {
+          id: 'memento',
+          title: 'メメント',
+          originalTitle: 'Memento',
+          year: '2000年',
+          country: 'アメリカ',
+          genre: 'ミステリー・スリラー',
+          tags: { twist: 3, mystery: 2, intellectual: 2, dark: 1, indie: 2 },
+          avoidTags: { gore: -1 },
+          reasonFocus: '記憶が数分しか持たない男の視点を、交差する時間構造によって知的なパズルのように体験させるためです。'
+        },
+        {
+          id: 'prisoners',
+          title: 'プリズナーズ',
+          originalTitle: 'Prisoners',
+          year: '2013年',
+          country: 'アメリカ',
+          genre: 'スリラー・ミステリー・ドラマ',
+          tags: { mystery: 3, dark: 2, emotional: 2, visual: 2, realism: 1 },
+          avoidTags: { gore: -2, bleak: -2 },
+          reasonFocus: '極限の焦燥に駆られる父親と粘り強い捜査が交錯し、雨に煙る映像美とともに息詰まる緊迫感を生むためです。'
+        },
+        {
+          id: 'mulholland_drive',
+          title: 'マルホランド・ドライブ',
+          originalTitle: 'Mulholland Drive',
+          year: '2001年',
+          country: 'アメリカ・フランス',
+          genre: 'ミステリー・スリラー・シュルレアリスム',
+          tags: { surreal: 3, twist: 2, mystery: 2, dark: 2, visual: 2, indie: 2 },
+          avoidTags: { abstract: -3 },
+          reasonFocus: '現実と悪夢の境界が溶け合う謎めいた構造が、観る者の無意識に強く訴えかける独自の作家性を持つためです。'
+        },
+        {
+          id: 'burning',
+          title: 'バーニング 劇場版',
+          originalTitle: 'Burning',
+          year: '2018年',
+          country: '韓国・日本',
+          genre: 'ミステリー・ドラマ・スリラー',
+          tags: { mystery: 3, slow: 2, intellectual: 2, solitude: 2, indie: 2 },
+          avoidTags: { slow_burn: -2 },
+          reasonFocus: '曖昧な余白と不穏な静けさの中で実在と虚構の境界が揺らぎ、観終わったあとも思考が離れないためです。'
+        },
+        {
+          id: 'decision_to_leave',
+          title: '別れの決心',
+          originalTitle: 'Decision to Leave',
+          year: '2022年',
+          country: '韓国',
+          genre: 'ミステリー・ロマンス・ドラマ',
+          tags: { mystery: 3, romance: 2, visual: 2, emotional: 2, twist: 1 },
+          avoidTags: { gore: -1 },
+          reasonFocus: '刑事と容疑者の間に芽生える禁断の想いと謎が、洗練されたカメラワークと詩的な切なさで描かれるためです。'
+        },
+        {
+          id: 'aru_otoko',
+          title: 'ある男',
+          originalTitle: 'A Man',
+          year: '2022年',
+          country: '日本',
+          genre: 'ミステリー・ドラマ',
+          tags: { mystery: 3, emotional: 2, intellectual: 2, solitude: 2, realism: 1 },
+          avoidTags: { gore: -1 },
+          reasonFocus: '「他人の人生を生きた男」の正体を追う謎解きを通して、人が自分であるとは何かを静かに問うためです。'
+        },
+        {
+          id: 'no_country_for_old_men',
+          title: 'ノーカントリー',
+          originalTitle: 'No Country for Old Men',
+          year: '2007年',
+          country: 'アメリカ',
+          genre: 'スリラー・犯罪・西部劇',
+          tags: { dark: 3, mystery: 2, visual: 2, realism: 2, intellectual: 2 },
+          avoidTags: { gore: -2, bleak: -2 },
+          reasonFocus: '音楽を排した乾いた荒野と冷徹な追跡劇が、張り詰めた静寂と運命の冷酷さを鮮烈に刻むためです。'
+        },
+        {
+          id: 'there_will_be_blood',
+          title: 'ゼア・ウィル・ビー・ブラッド',
+          originalTitle: 'There Will Be Blood',
+          year: '2007年',
+          country: 'アメリカ',
+          genre: 'ドラマ・歴史',
+          tags: { dark: 3, visual: 2, music: 2, emotional: 2, solitude: 2, indie: 2 },
+          avoidTags: { bleak: -2 },
+          reasonFocus: '執念と孤独を燃やす男の半生が、重厚な映像と不穏な音楽、圧倒的な熱量で描き切られているためです。'
+        },
+        {
+          id: 'magnolia',
+          title: 'マグノリア',
+          originalTitle: 'Magnolia',
+          year: '1999年',
+          country: 'アメリカ',
+          genre: 'ドラマ',
+          tags: { emotional: 3, visual: 2, music: 2, indie: 2, twist: 1 },
+          avoidTags: {},
+          reasonFocus: '傷や後悔を抱えた群像の運命が偶然と感情のうねりの中で交錯し、強いカタルシスを生むためです。'
+        },
+        {
+          id: 'phantom_thread',
+          title: 'ファントム・スレッド',
+          originalTitle: 'Phantom Thread',
+          year: '2017年',
+          country: 'アメリカ・イギリス',
+          genre: 'ドラマ・ロマンス',
+          tags: { romance: 3, visual: 2, music: 2, slow: 2, intellectual: 2, indie: 2 },
+          avoidTags: { slow_burn: -2 },
+          reasonFocus: '完璧主義の仕立て屋とミューズの歪みつつも深い愛の力関係が、優雅でスリリングに描かれるためです。'
+        },
+        {
+          id: 'get_out',
+          title: 'ゲット・アウト',
+          originalTitle: 'Get Out',
+          year: '2017年',
+          country: 'アメリカ',
+          genre: 'ホラー・ミステリー・スリラー',
+          tags: { twist: 3, mystery: 2, intellectual: 2, dark: 2, indie: 2, humor: 1 },
+          avoidTags: { horror_fear: -2 },
+          reasonFocus: 'じわじわと忍び寄る違和感と社会風刺、巧妙な伏線回収が噛み合う知的なスリラーだからです。'
+        },
+        {
+          id: 'hereditary',
+          title: 'ヘレディタリー／継承',
+          originalTitle: 'Hereditary',
+          year: '2018年',
+          country: 'アメリカ',
+          genre: 'ホラー・ドラマ・ミステリー',
+          tags: { dark: 3, emotional: 2, mystery: 2, visual: 2, indie: 2 },
+          avoidTags: { horror_fear: -3, bleak: -3 },
+          reasonFocus: '家族に連鎖する悲劇と逃れられない宿命が、圧倒的な演出と緊迫感で描き切られているためです。'
+        },
+        {
+          id: 'midsommar',
+          title: 'ミッドサマー',
+          originalTitle: 'Midsommar',
+          year: '2019年',
+          country: 'アメリカ・スウェーデン',
+          genre: 'ホラー・ドラマ・ミステリー',
+          tags: { visual: 3, surreal: 2, dark: 2, indie: 2, mystery: 1 },
+          avoidTags: { gore: -2, horror_fear: -2 },
+          reasonFocus: '白夜の明るい花畑と美しい衣装の中で展開する異様な儀式が、昼間の祝祭感という異色の体験を生むためです。'
+        },
+        {
+          id: 'uncut_gems',
+          title: 'アンカット・ジェムズ',
+          originalTitle: 'Uncut Gems',
+          year: '2019年',
+          country: 'アメリカ',
+          genre: 'スリラー・ドラマ・犯罪',
+          tags: { dark: 2, action: 2, intellectual: 1, indie: 2, realism: 1 },
+          avoidTags: { slow_burn: -3, bleak: -2 },
+          reasonFocus: '借金と賭けの連鎖が容赦ない会話の重なりと緊迫感で突き進み、息詰まる臨場感を生むためです。'
+        },
+        {
+          id: 'good_time',
+          title: 'グッド・タイム',
+          originalTitle: 'Good Time',
+          year: '2017年',
+          country: 'アメリカ',
+          genre: 'スリラー・犯罪・ドラマ',
+          tags: { action: 3, dark: 2, music: 2, indie: 2, emotional: 1 },
+          avoidTags: { slow_burn: -3 },
+          reasonFocus: '弟を救うために一夜のうちに街を駆け抜ける焦燥が、ネオンの光と脈打つ音楽で描かれるためです。'
+        },
+        {
+          id: 'drive_2011',
+          title: 'ドライヴ',
+          originalTitle: 'Drive',
+          year: '2011年',
+          country: 'アメリカ',
+          genre: 'ドラマ・犯罪・アクション・スリラー',
+          tags: { visual: 3, music: 2, solitude: 2, dark: 1, indie: 2, action: 1 },
+          avoidTags: { gore: -1 },
+          reasonFocus: '寡黙な男の静かな美学と不意の激しさが、シンセウェーブとネオンの映像に溶け込んでいるためです。'
+        },
+        {
+          id: 'inside_man',
+          title: 'インサイド・マン',
+          originalTitle: 'Inside Man',
+          year: '2006年',
+          country: 'アメリカ',
+          genre: '犯罪・ミステリー・スリラー',
+          tags: { twist: 3, mystery: 2, intellectual: 2, action: 1 },
+          avoidTags: { gore: -1 },
+          reasonFocus: '銀行強盗犯と交渉人の知能戦の奥に予想外の真実が浮かび上がり、最後まで引きつけられるためです。'
+        },
+        {
+          id: 'heat',
+          title: 'ヒート',
+          originalTitle: 'Heat',
+          year: '1995年',
+          country: 'アメリカ',
+          genre: '犯罪・アクション・ドラマ',
+          tags: { action: 3, dark: 2, solitude: 2, intellectual: 1, classic: 2 },
+          avoidTags: { gore: -1 },
+          reasonFocus: 'プロの犯罪者と刑事という宿命の二人が孤独と矜持を胸に対峙し、重厚な男の哀愁を刻むためです。'
+        },
+        {
+          id: 'the_dark_knight',
+          title: 'ダークナイト',
+          originalTitle: 'The Dark Knight',
+          year: '2008年',
+          country: 'アメリカ・イギリス',
+          genre: 'アクション・犯罪・スリラー',
+          tags: { action: 3, dark: 2, intellectual: 2, twist: 1, music: 2 },
+          avoidTags: { gore: -1 },
+          reasonFocus: '正義と混沌、モラルの限界を問う重層的なドラマと予測不能な緊迫感が融合しているためです。'
+        },
+        {
+          id: 'social_network',
+          title: 'ソーシャル・ネットワーク',
+          originalTitle: 'The Social Network',
+          year: '2010年',
+          country: 'アメリカ',
+          genre: 'ドラマ・伝記',
+          tags: { intellectual: 3, music: 2, solitude: 2, indie: 1, twist: 1 },
+          avoidTags: { gore: -2 },
+          reasonFocus: '高速で応酬される言葉と成功と引き換えに孤立していく男の姿を、クールかつ鋭利に描くためです。'
+        },
+        {
+          id: 'moneyball',
+          title: 'マネーボール',
+          originalTitle: 'Moneyball',
+          year: '2011年',
+          country: 'アメリカ',
+          genre: 'ドラマ・スポーツ・伝記',
+          tags: { intellectual: 3, realism: 2, emotional: 1, humor: 1, indie: 1 },
+          avoidTags: { gore: -2 },
+          reasonFocus: '常識やデータと信念を武器に挑む姿を、静かな熱量とスマートな語り口で描くためです。'
+        },
+        {
+          id: 'ford_v_ferrari',
+          title: 'フォードvsフェラーリ',
+          originalTitle: 'Ford v Ferrari',
+          year: '2019年',
+          country: 'アメリカ',
+          genre: 'アクション・ドラマ・スポーツ',
+          tags: { action: 3, friendship: 2, emotional: 2, music: 1, realism: 1 },
+          avoidTags: { slow_burn: -3 },
+          reasonFocus: '限界に挑むエンジニアとレーサーの熱い友情と、サーキットの緊迫感が胸を打つためです。'
+        },
+        {
+          id: 'the_lobster',
+          title: 'ロブスター',
+          originalTitle: 'The Lobster',
+          year: '2015年',
+          country: 'アイルランド・イギリス・ギリシャ・フランス・オランダ',
+          genre: 'SF・ブラックコメディ・ロマンス',
+          tags: { surreal: 3, humor: 2, intellectual: 2, solitude: 2, indie: 2 },
+          avoidTags: { abstract: -2 },
+          reasonFocus: '冷徹で皮肉な世界観が、現代の恋愛観や同調圧力を鋭くえぐるブラックコメディだからです。'
+        },
+        {
+          id: 'the_killing_of_a_sacred_deer',
+          title: '聖なる鹿殺し キリング・オブ・ア・セイクリッド・ディア',
+          originalTitle: 'The Killing of a Sacred Deer',
+          year: '2017年',
+          country: 'アイルランド・イギリス',
+          genre: 'スリラー・ミステリー・ホラー',
+          tags: { dark: 3, surreal: 2, mystery: 2, intellectual: 2, indie: 2 },
+          avoidTags: { bleak: -3, horror_fear: -2 },
+          reasonFocus: '不穏な均衡と無表情な語り口が生み出す冷ややかな戦慄と、強い作家性があるためです。'
+        },
+        {
+          id: 'capernaum',
+          title: '存在のない子供たち',
+          originalTitle: 'Capernaum',
+          year: '2018年',
+          country: 'レバノン・フランス',
+          genre: 'ドラマ',
+          tags: { realism: 3, emotional: 2, solitude: 1, indie: 2 },
+          avoidTags: { bleak: -2 },
+          reasonFocus: '圧倒的なリアリティと少年の力強いまなざしが、観る者の心を深く揺さぶり続けるためです。'
+        }
+      ],
+      scifi_fantasy: [
+        {
+          id: 'arrival',
+          title: 'メッセージ',
+          originalTitle: 'Arrival',
+          year: '2016年',
+          country: 'アメリカ',
+          genre: 'SF・ミステリー・ドラマ',
+          tags: { scifi: 3, intellectual: 2, emotional: 2, slow: 2, visual: 2, music: 2, twist: 2 },
+          avoidTags: { gore: -1 },
+          reasonFocus: '静かな緊張感と深い余韻で「時間と言語と愛」の本質を問い、映像と音響の芸術性が際立つためです。'
+        },
+        {
+          id: 'gattaca',
+          title: 'ガタカ',
+          originalTitle: 'Gattaca',
+          year: '1997年',
+          country: 'アメリカ',
+          genre: 'SF・サスペンス・ドラマ',
+          tags: { scifi: 3, emotional: 2, visual: 2, music: 2, twist: 1, indie: 1 },
+          avoidTags: { gore: -1 },
+          reasonFocus: '知的なSF設定の中に人間の意志と尊厳を描く熱いドラマが宿り、美しい音楽と映像が共鳴するためです。'
+        },
+        {
+          id: 'inception',
+          title: 'インセプション',
+          originalTitle: 'Inception',
+          year: '2010年',
+          country: 'アメリカ・イギリス',
+          genre: 'SF・アクション・スリラー',
+          tags: { scifi: 3, twist: 2, intellectual: 2, action: 2, visual: 2, music: 2 },
+          avoidTags: { slow_burn: -3 },
+          reasonFocus: '緻密に構築された脚本と多層的な伏線、圧倒的な映像スケールが知的な興奮をもたらすためです。'
+        },
+        {
+          id: 'blade_runner_2049',
+          title: 'ブレードランナー 2049',
+          originalTitle: 'Blade Runner 2049',
+          year: '2017年',
+          country: 'アメリカ',
+          genre: 'SF・ミステリー・ドラマ',
+          tags: { scifi: 3, visual: 2, music: 2, slow: 2, solitude: 2, dark: 1 },
+          avoidTags: { gore: -1 },
+          reasonFocus: '圧倒的な光と影の撮影美と静謐で重厚なトーンが融合し、孤独を抱えた存在の切なさが沈み込むためです。'
+        },
+        {
+          id: 'interstellar',
+          title: 'インターステラー',
+          originalTitle: 'Interstellar',
+          year: '2014年',
+          country: 'アメリカ・イギリス',
+          genre: 'SF・アドベンチャー・ドラマ',
+          tags: { scifi: 3, emotional: 2, visual: 2, music: 2, intellectual: 2 },
+          avoidTags: { gore: -1 },
+          reasonFocus: '宇宙の驚異と時空を超えて繋がる親子の愛を壮大なスケールで描き、音楽が感情を高めるためです。'
+        },
+        {
+          id: 'ex_machina',
+          title: 'エクス・マキナ',
+          originalTitle: 'Ex Machina',
+          year: '2014年',
+          country: 'イギリス',
+          genre: 'SF・スリラー・ドラマ',
+          tags: { scifi: 3, intellectual: 2, twist: 2, mystery: 2, indie: 2 },
+          avoidTags: { gore: -1 },
+          reasonFocus: '閉ざされた空間での心理戦と人工知能への問いかけがスリリングに絡み合い、研ぎ澄まされた美学が光るためです。'
+        },
+        {
+          id: 'palm_springs',
+          title: 'パーム・スプリングス',
+          originalTitle: 'Palm Springs',
+          year: '2020年',
+          country: 'アメリカ',
+          genre: 'SF・ロマンス・コメディ',
+          tags: { scifi: 2, humor: 2, romance: 2, bright: 1, indie: 2, twist: 1 },
+          avoidTags: { bleak: -3, gore: -2 },
+          reasonFocus: 'タイムループ設定を軽妙なコメディと等身大のロマンスへと昇華させた現代の快作だからです。'
+        },
+        {
+          id: 'eternal_sunshine',
+          title: 'エターナル・サンシャイン',
+          originalTitle: 'Eternal Sunshine of the Spotless Mind',
+          year: '2004年',
+          country: 'アメリカ',
+          genre: 'ロマンス・SF・ドラマ',
+          tags: { romance: 3, surreal: 2, emotional: 2, visual: 2, indie: 2 },
+          avoidTags: { gore: -1 },
+          reasonFocus: '記憶を消すという奇抜なアイデアを痛切な恋愛感情と幻想的な演出で描き切り、深い余韻を残すためです。'
+        },
+        {
+          id: 'the_fall',
+          title: '落下の王国',
+          originalTitle: 'The Fall',
+          year: '2006年',
+          country: 'アメリカ・インド',
+          genre: 'ファンタジー・ドラマ',
+          tags: { visual: 3, surreal: 2, emotional: 2, indie: 2, friendship: 1 },
+          avoidTags: { gore: -1 },
+          reasonFocus: '息を呑むほど美しい映像美と少女と男の切ない交流が描かれる、唯一無二のビジュアル体験だからです。'
+        },
+        {
+          id: 'life_of_pi',
+          title: 'ライフ・オブ・パイ／トラと漂流した227日',
+          originalTitle: 'Life of Pi',
+          year: '2012年',
+          country: 'アメリカ',
+          genre: 'アドベンチャー・ドラマ・ファンタジー',
+          tags: { visual: 3, surreal: 2, emotional: 2, twist: 2, solitude: 2 },
+          avoidTags: { gore: -1 },
+          reasonFocus: '幻想的な映像美に圧倒されながら、最後に「真実とは何か」を突きつける深い脚本構造があるためです。'
+        },
+        {
+          id: 'pans_labyrinth',
+          title: 'パンズ・ラビリンス',
+          originalTitle: "Pan's Labyrinth",
+          year: '2006年',
+          country: 'メキシコ・スペイン・アメリカ',
+          genre: 'ダークファンタジー・ドラマ',
+          tags: { surreal: 3, visual: 2, dark: 2, emotional: 2, music: 2 },
+          avoidTags: { gore: -2, horror_fear: -2 },
+          reasonFocus: '残酷な現実と幻想的な迷宮の世界が鮮やかに交錯し、美しさと痛ましさが同居するためです。'
+        },
+        {
+          id: 'big_fish',
+          title: 'ビッグ・フィッシュ',
+          originalTitle: 'Big Fish',
+          year: '2003年',
+          country: 'アメリカ',
+          genre: 'ファンタジー・ドラマ・アドベンチャー',
+          tags: { surreal: 3, visual: 2, emotional: 2, bright: 1, humor: 1 },
+          avoidTags: { gore: -2 },
+          reasonFocus: '現実とファンタジーが溶け合う旅の中で親子の愛が温かく浮かび上がり、豊かな想像力が広がるためです。'
+        },
+        {
+          id: 'swiss_army_man',
+          title: 'スイス・アーミー・マン',
+          originalTitle: 'Swiss Army Man',
+          year: '2016年',
+          country: 'アメリカ・スウェーデン',
+          genre: 'コメディ・ドラマ・ファンタジー',
+          tags: { surreal: 3, humor: 2, friendship: 2, emotional: 2, indie: 2 },
+          avoidTags: { abstract: -2 },
+          reasonFocus: '奇想天外な設定の奥に孤独や生きづらさへの深い共感とユーモアが宿るカルト的傑作だからです。'
+        },
+        {
+          id: 'paprika',
+          title: 'パプリカ',
+          originalTitle: 'Paprika',
+          year: '2006年',
+          country: '日本',
+          genre: 'SF・アニメ・サスペンス',
+          tags: { scifi: 3, surreal: 2, visual: 2, music: 2, twist: 1 },
+          avoidTags: { gore: -1 },
+          reasonFocus: '夢と現実が怒涛のように交錯する視覚的快楽と、音楽と編集のリズムに酔いしれられるためです。'
+        },
+        {
+          id: 'millennium_actress',
+          title: '千年女優',
+          originalTitle: 'Millennium Actress',
+          year: '2001年',
+          country: '日本',
+          genre: 'アニメ・ドラマ・ファンタジー',
+          tags: { surreal: 3, emotional: 2, visual: 2, music: 2, twist: 1 },
+          avoidTags: { gore: -2 },
+          reasonFocus: '一人の女優の記憶と映画の歴史がシームレスに繋がり、一途な想いを追う旅へと昇華するためです。'
+        },
+        {
+          id: 'perfect_blue',
+          title: 'パーフェクトブルー',
+          originalTitle: 'Perfect Blue',
+          year: '1997年',
+          country: '日本',
+          genre: 'アニメ・サイコスリラー・ドラマ',
+          tags: { dark: 3, twist: 2, mystery: 2, visual: 2, classic: 2 },
+          avoidTags: { gore: -2, horror_fear: -2 },
+          reasonFocus: 'アイデンティティの崩壊と視線の恐怖を鋭利なカット割りで描き、今なお色褪せない緊張感を持つためです。'
+        },
+        {
+          id: 'spirited_away',
+          title: '千と千尋の神隠し',
+          originalTitle: 'Spirited Away',
+          year: '2001年',
+          country: '日本',
+          genre: 'アニメ・ファンタジー・アドベンチャー',
+          tags: { surreal: 3, visual: 2, emotional: 2, music: 2, bright: 1, classic: 2 },
+          avoidTags: { gore: -2 },
+          reasonFocus: '不思議な町での体験を通して少女が成長していく姿を、豊かな想像力と音楽で描き切るためです。'
+        },
+        {
+          id: 'nausicaa',
+          title: '風の谷のナウシカ',
+          originalTitle: 'Nausicaä of the Valley of the Wind',
+          year: '1984年',
+          country: '日本',
+          genre: 'アニメ・SF・アドベンチャー',
+          tags: { scifi: 3, visual: 2, emotional: 2, music: 2, classic: 2, intellectual: 1 },
+          avoidTags: { gore: -2 },
+          reasonFocus: '自然と文明、対話と争いの狭間で生きる少女の芯の強さと、時代を超える問いかけがあるためです。'
+        },
+        {
+          id: 'spiderverse',
+          title: 'スパイダーマン：スパイダーバース',
+          originalTitle: 'Spider-Man: Into the Spider-Verse',
+          year: '2018年',
+          country: 'アメリカ',
+          genre: 'アニメ・アクション・SF',
+          tags: { visual: 3, action: 2, music: 2, humor: 2, scifi: 1 },
+          avoidTags: { slow_burn: -3 },
+          reasonFocus: 'コミック表現を融合させた革新的な映像と、誰もがヒーローになれるという熱いメッセージが弾けるためです。'
+        },
+        {
+          id: 'fantastic_mr_fox',
+          title: 'ファンタスティックMr.FOX',
+          originalTitle: 'Fantastic Mr. Fox',
+          year: '2009年',
+          country: 'アメリカ・イギリス',
+          genre: 'アニメ・コメディ・アドベンチャー',
+          tags: { visual: 3, humor: 2, surreal: 1, friendship: 2, indie: 2 },
+          avoidTags: { gore: -2 },
+          reasonFocus: '温かみのあるストップモーション表現とウィットに富んだ会話、秋の豊かな色彩が魅力だからです。'
+        },
+        {
+          id: 'wall_e',
+          title: 'ウォーリー',
+          originalTitle: 'WALL·E',
+          year: '2008年',
+          country: 'アメリカ',
+          genre: 'アニメ・SF・ロマンス',
+          tags: { scifi: 3, romance: 2, emotional: 2, visual: 2, bright: 1 },
+          avoidTags: { gore: -2 },
+          reasonFocus: '孤独に働き続けたロボットが小さな芽と出会い宇宙へ旅立つ姿を、セリフを抑えた表現で温かく描くためです。'
+        },
+        {
+          id: 'soul_pixar',
+          title: 'ソウルフル・ワールド',
+          originalTitle: 'Soul',
+          year: '2020年',
+          country: 'アメリカ',
+          genre: 'アニメ・ファンタジー・ドラマ・音楽',
+          tags: { music: 3, emotional: 2, surreal: 2, bright: 2, intellectual: 1 },
+          avoidTags: { gore: -2 },
+          reasonFocus: '人生の「きらめき」と日常の尊さを、ジャズの心地よいリズムと温かい哲学で描くためです。'
+        },
+        {
+          id: 'coco_pixar',
+          title: 'リメンバー・ミー',
+          originalTitle: 'Coco',
+          year: '2017年',
+          country: 'アメリカ',
+          genre: 'アニメ・ファンタジー・音楽',
+          tags: { music: 3, visual: 2, emotional: 2, bright: 2, mystery: 1 },
+          avoidTags: { gore: -2 },
+          reasonFocus: '色鮮やかな死者の国の旅と家族の記憶、音楽の力が重なり、深い感動と余韻を生むためです。'
+        },
+        {
+          id: 'inside_out',
+          title: 'インサイド・ヘッド',
+          originalTitle: 'Inside Out',
+          year: '2015年',
+          country: 'アメリカ',
+          genre: 'アニメ・コメディ・ドラマ・ファンタジー',
+          tags: { emotional: 3, humor: 2, intellectual: 1, bright: 1, surreal: 1 },
+          avoidTags: { gore: -2 },
+          reasonFocus: '悲しみや喪失もまた成長とつながりに必要な感情であることを、優しく立体的に描くためです。'
+        },
+        {
+          id: 'summer_wars',
+          title: 'サマーウォーズ',
+          originalTitle: 'Summer Wars',
+          year: '2009年',
+          country: '日本',
+          genre: 'アニメ・SF・アクション',
+          tags: { scifi: 2, action: 2, friendship: 2, bright: 2, humor: 1 },
+          avoidTags: { dark: -2, bleak: -3, gore: -2 },
+          reasonFocus: '仮想空間の危機に大家族の結束と知恵で立ち向かう、夏の爽快なエンターテインメントだからです。'
+        },
+        {
+          id: 'mononoke_hime',
+          title: 'もののけ姫',
+          originalTitle: 'Princess Mononoke',
+          year: '1997年',
+          country: '日本',
+          genre: 'アニメ・ファンタジー・アドベンチャー',
+          tags: { visual: 3, action: 2, emotional: 2, classic: 2, intellectual: 2 },
+          avoidTags: { gore: -1 },
+          reasonFocus: '自然と人間の対立と共生の模索を壮大な叙事詩として描き、深い問いを投げかけるためです。'
+        },
+        {
+          id: 'kiki_delivery',
+          title: '魔女の宅急便',
+          originalTitle: "Kiki's Delivery Service",
+          year: '1989年',
+          country: '日本',
+          genre: 'アニメ・ファンタジー・ドラマ',
+          tags: { bright: 3, emotional: 2, visual: 2, classic: 2, solitude: 1 },
+          avoidTags: { dark: -2, bleak: -3, gore: -2 },
+          reasonFocus: '海辺の街で独り立ちする少女の迷いと成長が、優しい空気感とともに心を癒やすためです。'
+        },
+        {
+          id: 'la_jetee',
+          title: 'ラ・ジュテ',
+          originalTitle: 'La Jetée',
+          year: '1962年',
+          country: 'フランス',
+          genre: 'SF・ロマンス・ドラマ',
+          tags: { scifi: 3, romance: 2, surreal: 2, classic: 2, indie: 2, intellectual: 2 },
+          avoidTags: { abstract: -2 },
+          reasonFocus: '静止画の連なりだけで時間と記憶と愛の宿命を鮮烈に描き切る、映画表現の自由さを示した一本だからです。'
+        },
+        {
+          id: 'tree_of_life',
+          title: 'ツリー・オブ・ライフ',
+          originalTitle: 'The Tree of Life',
+          year: '2011年',
+          country: 'アメリカ',
+          genre: 'ドラマ・ファンタジー',
+          tags: { visual: 3, surreal: 2, emotional: 2, slow: 2, intellectual: 2, indie: 2 },
+          avoidTags: { abstract: -3, slow_burn: -2 },
+          reasonFocus: '記憶と家族の愛、生命の起源までを交錯させ、瞑想的な芸術体験をもたらすためです。'
+        },
+        {
+          id: 'wings_of_desire',
+          title: 'ベルリン・天使の詩',
+          originalTitle: 'Wings of Desire',
+          year: '1987年',
+          country: '西ドイツ・フランス',
+          genre: 'ファンタジー・ドラマ・ロマンス',
+          tags: { visual: 3, surreal: 2, solitude: 2, emotional: 2, classic: 2, indie: 2 },
+          avoidTags: { slow_burn: -2, gore: -2 },
+          reasonFocus: 'ベルリンを見守る天使が人間の痛みや愛を味わうために降り立つ、静謐で詩的な余韻があるためです。'
+        }
+      ],
+      classics: [
+        {
+          id: 'in_the_mood_for_love',
+          title: '花様年華',
+          originalTitle: 'In the Mood for Love',
+          year: '2000年',
+          country: '香港・フランス',
+          genre: 'ロマンス・ドラマ',
+          tags: { romance: 3, visual: 2, music: 2, slow: 2, solitude: 2, classic: 2 },
+          avoidTags: { slow_burn: -2 },
+          reasonFocus: '言葉にできない想いを色彩・光・スローモーション・音楽だけで描き、長く続く切ない余韻を生むためです。'
+        },
+        {
+          id: 'seven_samurai',
+          title: '七人の侍',
+          originalTitle: 'Seven Samurai',
+          year: '1954年',
+          country: '日本',
+          genre: 'アクション・ドラマ・歴史',
+          tags: { action: 3, friendship: 2, emotional: 2, classic: 3, intellectual: 1 },
+          avoidTags: { slow_burn: -1 },
+          reasonFocus: '個性豊かな侍たちが知恵と結束で農村を守る群像劇の妙と、クライマックスの熱量が圧巻だからです。'
+        },
+        {
+          id: 'cinema_paradiso',
+          title: 'ニュー・シネマ・パラダイス',
+          originalTitle: 'Nuovo Cinema Paradiso',
+          year: '1988年',
+          country: 'イタリア・フランス',
+          genre: 'ドラマ・ロマンス',
+          tags: { emotional: 3, music: 2, friendship: 2, classic: 2, romance: 1 },
+          avoidTags: { gore: -2 },
+          reasonFocus: '映画館で育まれた少年と映写技師の絆と再会の物語が、深い郷愁と愛を呼び起こすためです。'
+        },
+        {
+          id: 'chungking_express',
+          title: '恋する惑星',
+          originalTitle: 'Chungking Express',
+          year: '1994年',
+          country: '香港',
+          genre: 'ロマンス・ドラマ・コメディ',
+          tags: { visual: 3, music: 2, romance: 2, indie: 2, classic: 2, humor: 1 },
+          avoidTags: { gore: -2 },
+          reasonFocus: '手持ちカメラの躍動感とポップな音楽、香港の雑踏で交差する恋が鮮烈な軽やかさを放つためです。'
+        },
+        {
+          id: 'a_brighter_summer_day',
+          title: '牯嶺街（クーリンチェ）少年殺人事件',
+          originalTitle: 'A Brighter Summer Day',
+          year: '1991年',
+          country: '台湾',
+          genre: 'ドラマ・青春・犯罪',
+          tags: { realism: 3, emotional: 2, slow: 2, visual: 2, classic: 2, indie: 2 },
+          avoidTags: { slow_burn: -2 },
+          reasonFocus: '1960年代台北の少年たちの青春と挫折を、圧倒的な密度と光と影の美学で描き切るためです。'
+        },
+        {
+          id: 'yi_yi',
+          title: 'ヤンヤン 夏の想い出',
+          originalTitle: 'Yi Yi',
+          year: '2000年',
+          country: '台湾・日本',
+          genre: 'ドラマ',
+          tags: { realism: 3, emotional: 2, slow: 2, classic: 2, indie: 2 },
+          avoidTags: { slow_burn: -2 },
+          reasonFocus: '一家の日常を世代ごとの視点で丁寧に映し出し、人生の機微と静かな真理が浮かび上がるためです。'
+        },
+        {
+          id: 'paris_texas',
+          title: 'パリ、テキサス',
+          originalTitle: 'Paris, Texas',
+          year: '1984年',
+          country: '西ドイツ・フランス・イギリス・アメリカ',
+          genre: 'ドラマ・ロマンス',
+          tags: { visual: 3, solitude: 2, emotional: 2, classic: 2, indie: 2, slow: 2 },
+          avoidTags: { slow_burn: -2, gore: -2 },
+          reasonFocus: '記憶と言葉を失った男が荒野を歩き、再び繋がろうとする旅路がギターの音色とともに沁みるためです。'
+        },
+        {
+          id: '12_angry_men',
+          title: '十二人の怒れる男',
+          originalTitle: '12 Angry Men',
+          year: '1957年',
+          country: 'アメリカ',
+          genre: 'ドラマ・ミステリー・法廷',
+          tags: { intellectual: 3, mystery: 2, classic: 3, realism: 2, twist: 1 },
+          avoidTags: { gore: -2 },
+          reasonFocus: '陪審員室という密室の中で偏見や感情が議論によって揺さぶられる、濃密な会話劇の妙があるためです。'
+        },
+        {
+          id: 'rear_window',
+          title: '裏窓',
+          originalTitle: 'Rear Window',
+          year: '1954年',
+          country: 'アメリカ',
+          genre: 'ミステリー・スリラー',
+          tags: { mystery: 3, classic: 3, intellectual: 1, romance: 1 },
+          avoidTags: { gore: -2 },
+          reasonFocus: '窓越しの観察と推理を巧みな空間演出で描き、覗き見る緊張感と知的な謎解きが光るためです。'
+        },
+        {
+          id: 'vertigo',
+          title: 'めまい',
+          originalTitle: 'Vertigo',
+          year: '1958年',
+          country: 'アメリカ',
+          genre: 'ミステリー・ロマンス・スリラー',
+          tags: { mystery: 3, romance: 2, classic: 3, visual: 2, twist: 1 },
+          avoidTags: { gore: -2 },
+          reasonFocus: '幻影のような女性に囚われていく執着と謎が、色彩と音楽と独自の映像文法で描かれるためです。'
+        },
+        {
+          id: 'chinatown',
+          title: 'チャイナタウン',
+          originalTitle: 'Chinatown',
+          year: '1974年',
+          country: 'アメリカ',
+          genre: 'ミステリー・ノワール・ドラマ',
+          tags: { mystery: 3, dark: 2, twist: 2, intellectual: 2, classic: 3 },
+          avoidTags: { gore: -1 },
+          reasonFocus: '乾いた陽光と腐敗した権力の闇を完璧な脚本で描き切り、大人の知性に深く響くためです。'
+        },
+        {
+          id: 'taxi_driver',
+          title: 'タクシードライバー',
+          originalTitle: 'Taxi Driver',
+          year: '1976年',
+          country: 'アメリカ',
+          genre: 'ドラマ・犯罪・スリラー',
+          tags: { solitude: 3, dark: 2, music: 2, visual: 2, classic: 3, realism: 1 },
+          avoidTags: { gore: -2, bleak: -2 },
+          reasonFocus: '眠らない夜を走る孤独な男の疎外感が、鮮烈な映像と音楽とともに強烈な余韻を残すためです。'
+        },
+        {
+          id: 'the_sting',
+          title: 'スティング',
+          originalTitle: 'The Sting',
+          year: '1973年',
+          country: 'アメリカ',
+          genre: '犯罪・コメディ・ドラマ',
+          tags: { twist: 3, humor: 2, music: 2, friendship: 2, classic: 3, intellectual: 1 },
+          avoidTags: { dark: -2, gore: -2 },
+          reasonFocus: '壮大な「信用詐欺」の計画と軽快な音楽、痛快な逆転劇が重なるコンゲーム傑作だからです。'
+        },
+        {
+          id: 'pulp_fiction',
+          title: 'パルプ・フィクション',
+          originalTitle: 'Pulp Fiction',
+          year: '1994年',
+          country: 'アメリカ',
+          genre: '犯罪・ドラマ・コメディ',
+          tags: { humor: 3, twist: 2, music: 2, classic: 2, indie: 2 },
+          avoidTags: { gore: -2 },
+          reasonFocus: '交錯する時間軸と洒脱な会話、意外な優しさとブラックユーモアが織りなす独自のグルーヴがあるためです。'
+        },
+        {
+          id: 'reservoir_dogs',
+          title: 'レザボア・ドッグス',
+          originalTitle: 'Reservoir Dogs',
+          year: '1992年',
+          country: 'アメリカ',
+          genre: '犯罪・スリラー・ドラマ',
+          tags: { twist: 3, intellectual: 2, humor: 1, indie: 2, classic: 2 },
+          avoidTags: { gore: -2 },
+          reasonFocus: '強盗失敗後の密室で疑心暗鬼が渦巻く様を、濃密な会話劇と時間操作で描き切るためです。'
+        },
+        {
+          id: 'roman_holiday',
+          title: 'ローマの休日',
+          originalTitle: 'Roman Holiday',
+          year: '1953年',
+          country: 'アメリカ',
+          genre: 'ロマンス・コメディ・ドラマ',
+          tags: { romance: 3, humor: 2, bright: 2, classic: 3, emotional: 1 },
+          avoidTags: { dark: -2, bleak: -3, gore: -2 },
+          reasonFocus: 'ローマの街で過ごすすれ違いの一日と、責任と想いの間で揺れる切なさが軽やかに描かれるためです。'
+        },
+        {
+          id: 'casablanca',
+          title: 'カサブランカ',
+          originalTitle: 'Casablanca',
+          year: '1942年',
+          country: 'アメリカ',
+          genre: 'ロマンス・ドラマ・戦争',
+          tags: { romance: 3, classic: 3, emotional: 2, friendship: 1, intellectual: 1 },
+          avoidTags: { gore: -2 },
+          reasonFocus: '時代と大義と愛の狭間で下される潔い決断と、洗練された台詞回しが時代を超えて響くためです。'
+        },
+        {
+          id: 'tokyo_story',
+          title: '東京物語',
+          originalTitle: 'Tokyo Story',
+          year: '1953年',
+          country: '日本',
+          genre: 'ドラマ',
+          tags: { slow: 3, realism: 3, emotional: 2, classic: 3, solitude: 1 },
+          avoidTags: { slow_burn: -2, gore: -2 },
+          reasonFocus: '家族の距離や人生の寂寥を静かに描き抜き、時間をかけて味わいたい深い人間ドラマだからです。'
+        },
+        {
+          id: 'rashomon',
+          title: '羅生門',
+          originalTitle: 'Rashomon',
+          year: '1950年',
+          country: '日本',
+          genre: 'ミステリー・ドラマ・歴史',
+          tags: { mystery: 3, intellectual: 2, visual: 2, classic: 3, twist: 2 },
+          avoidTags: { gore: -1 },
+          reasonFocus: '証言の食い違いを通して「真実とは何か」を突きつける構成と雨の演出が鮮烈なためです。'
+        },
+        {
+          id: 'amadeus',
+          title: 'アマデウス',
+          originalTitle: 'Amadeus',
+          year: '1984年',
+          country: 'アメリカ・フランス',
+          genre: '伝記・ドラマ・音楽',
+          tags: { music: 3, emotional: 2, classic: 3, humor: 1, visual: 1 },
+          avoidTags: { gore: -2 },
+          reasonFocus: '天才の無邪気さと才能を前に苦悩し魅了される葛藤が、豊かな音楽とドラマで描かれるためです。'
+        },
+        {
+          id: 'remains_of_the_day',
+          title: '日の名残り',
+          originalTitle: 'The Remains of the Day',
+          year: '1993年',
+          country: 'イギリス・アメリカ',
+          genre: 'ドラマ・ロマンス・歴史',
+          tags: { emotional: 3, solitude: 2, slow: 2, classic: 2, intellectual: 1 },
+          avoidTags: { slow_burn: -2, gore: -2 },
+          reasonFocus: '職務に人生を捧げた男が抑えてきた想いと後悔に静かに向き合う、言葉にされない感情が胸に迫るためです。'
+        },
+        {
+          id: 'stand_by_me',
+          title: 'スタンド・バイ・ミー',
+          originalTitle: 'Stand by Me',
+          year: '1986年',
+          country: 'アメリカ',
+          genre: 'アドベンチャー・ドラマ・青春',
+          tags: { friendship: 3, emotional: 2, classic: 3, music: 2, bright: 1 },
+          avoidTags: { gore: -2 },
+          reasonFocus: '夏の日の記憶と少年たちの友情・不安・成長が、温かく切ない郷愁とともに残るためです。'
+        },
+        {
+          id: 'back_to_the_future',
+          title: 'バック・トゥ・ザ・フューチャー',
+          originalTitle: 'Back to the Future',
+          year: '1985年',
+          country: 'アメリカ',
+          genre: 'SF・アドベンチャー・コメディ',
+          tags: { scifi: 2, humor: 2, action: 2, bright: 2, classic: 3, twist: 1 },
+          avoidTags: { dark: -2, bleak: -3, gore: -2 },
+          reasonFocus: '過去と未来を行き来するアイデアの妙と伏線回収の爽快感が、何度でも楽しめる完成度を持つためです。'
+        },
+        {
+          id: 'the_good_the_bad_and_the_ugly',
+          title: '続・夕陽のガンマン',
+          originalTitle: 'The Good, the Bad and the Ugly',
+          year: '1966年',
+          country: 'イタリア・スペイン・西ドイツ・アメリカ',
+          genre: '西部劇・アドベンチャー・アクション',
+          tags: { action: 2, music: 3, visual: 2, humor: 1, classic: 3, indie: 1 },
+          avoidTags: { gore: -1 },
+          reasonFocus: '象徴的な音楽と荒涼とした風景・クローズアップの演出が織りなす痛快なカタルシスがあるためです。'
+        },
+        {
+          id: 'fargo',
+          title: 'ファーゴ',
+          originalTitle: 'Fargo',
+          year: '1996年',
+          country: 'アメリカ・イギリス',
+          genre: '犯罪・ブラックコメディ・ドラマ',
+          tags: { humor: 3, dark: 1, twist: 1, realism: 2, indie: 2, classic: 2, mystery: 1 },
+          avoidTags: { gore: -2 },
+          reasonFocus: '雪原の静けさと人の浅はかさが引き起こす連鎖を、乾いたユーモアと独特の空気感で描くためです。'
+        }
+      ]
+    };
+
+    const ALL_MOVIES = Object.entries(MOVIE_PACKS).flatMap(([packName, list]) =>
+      list.map((m) => ({ ...m, pack: packName }))
+    );
+
+    // =========================================================================
+    // 質問設計（15基本問 + 最大5問の適応型フォローアップ = 最大20問）
+    // 質問中は質問文と「〇｜△｜✕」のボタンのみを表示する。
+    // =========================================================================
+    const BASE_QUESTIONS = [
+      {
+        id: 'q01_scifi',
+        text: '現実離れしたSFやタイムループ・未来の世界観に惹かれる？',
+        weights: {
+          yes: { scifi: 2, surreal: 1 },
+          neutral: {},
+          no: { realism: 2, scifi: -1 }
+        },
+        followUps: {
+          yes: ['fu_scifi_tone', 'fu_visual_art'],
+          no: ['fu_realism_depth']
+        }
+      },
+      {
+        id: 'q02_realism',
+        text: '実在しそうな日常や社会、リアルな人間模様を描いた作品が好き？',
+        weights: {
+          yes: { realism: 2, indie: 1 },
+          neutral: {},
+          no: { surreal: 1, scifi: 1 }
+        },
+        followUps: {
+          yes: ['fu_realism_depth', 'fu_avoid_bleak'],
+          no: ['fu_visual_art']
+        }
+      },
+      {
+        id: 'q03_surreal',
+        text: '夢や幻想、現実と虚構が混ざる独創的な世界観が好き？',
+        weights: {
+          yes: { surreal: 2, visual: 1, indie: 1 },
+          neutral: {},
+          no: { surreal: -2, abstract: -1 }
+        },
+        followUps: {
+          yes: ['fu_avoid_abstract', 'fu_visual_art'],
+          no: []
+        }
+      },
+      {
+        id: 'q04_dark',
+        text: '作品全体の空気感は、暗め・シリアス・重厚な方が好み？',
+        weights: {
+          yes: { dark: 2 },
+          neutral: {},
+          no: { bright: 2, dark: -2, bleak: -1 }
+        },
+        followUps: {
+          yes: ['fu_avoid_bleak', 'fu_avoid_gore'],
+          no: ['fu_avoid_bleak']
+        }
+      },
+      {
+        id: 'q05_humor',
+        text: '肩の力を抜いて笑えるユーモアや軽快さがあると嬉しい？',
+        weights: {
+          yes: { humor: 2, bright: 1 },
+          neutral: {},
+          no: { humor: -1 }
+        },
+        followUps: {
+          yes: [],
+          no: ['fu_slow_burn_taste']
+        }
+      },
+      {
+        id: 'q06_twist',
+        text: 'どんでん返しや伏線回収、謎解きなど知的な脚本にワクワクする？',
+        weights: {
+          yes: { twist: 2, intellectual: 2, mystery: 1 },
+          neutral: {},
+          no: { twist: -1 }
+        },
+        followUps: {
+          yes: ['fu_mystery_style'],
+          no: []
+        }
+      },
+      {
+        id: 'q07_mystery',
+        text: '事件や秘密の真相をじわじわ追っていくミステリー・サスペンスが好き？',
+        weights: {
+          yes: { mystery: 2, intellectual: 1 },
+          neutral: {},
+          no: { mystery: -1 }
+        },
+        followUps: {
+          yes: ['fu_mystery_style', 'fu_avoid_horror'],
+          no: []
+        }
+      },
+      {
+        id: 'q08_slow',
+        text: '急展開よりも、静かな時間や会話・余白をじっくり味わう映画が好き？',
+        weights: {
+          yes: { slow: 2, solitude: 1 },
+          neutral: {},
+          no: { slow: -2, slow_burn: -2, action: 2 }
+        },
+        followUps: {
+          yes: ['fu_slow_burn_taste'],
+          no: ['fu_action_taste']
+        }
+      },
+      {
+        id: 'q09_action',
+        text: 'スピード感や迫力あるアクション・疾走感でスカッとしたい？',
+        weights: {
+          yes: { action: 2, slow: -2, slow_burn: -2 },
+          neutral: {},
+          no: { action: -1 }
+        },
+        followUps: {
+          yes: ['fu_action_taste'],
+          no: []
+        }
+      },
+      {
+        id: 'q10_emotion',
+        text: '心を揺さぶる熱い感情や、胸が締め付けられる人間ドラマを求めている？',
+        weights: {
+          yes: { emotional: 2 },
+          neutral: {},
+          no: { emotional: -1, intellectual: 1 }
+        },
+        followUps: {
+          yes: ['fu_avoid_bleak'],
+          no: []
+        }
+      },
+      {
+        id: 'q11_friendship',
+        text: '不器用でも温かい「友情」や「仲間・家族の絆」の物語に弱い？',
+        weights: {
+          yes: { friendship: 2, bright: 1 },
+          neutral: {},
+          no: { solitude: 1 }
+        },
+        followUps: {
+          yes: [],
+          no: ['fu_solitude_taste']
+        }
+      },
+      {
+        id: 'q12_romance',
+        text: '切ない恋や、繊細な心の機微を描くロマンス・青春ドラマに惹かれる？',
+        weights: {
+          yes: { romance: 2, emotional: 1 },
+          neutral: {},
+          no: { romance: -1 }
+        },
+        followUps: {
+          yes: ['fu_music_taste'],
+          no: []
+        }
+      },
+      {
+        id: 'q13_music',
+        text: '音楽やサウンドトラックが物語を牽引したり、強く印象に残る映画が好き？',
+        weights: {
+          yes: { music: 2 },
+          neutral: {},
+          no: {}
+        },
+        followUps: {
+          yes: ['fu_music_taste'],
+          no: []
+        }
+      },
+      {
+        id: 'q14_avoid_gore',
+        text: '過激な暴力描写や出血・痛々しいシーンは、できるだけ避けたい？',
+        weights: {
+          yes: { gore: -3, dark: -1 },
+          neutral: {},
+          no: { gore: 1, dark: 1 }
+        },
+        followUps: {
+          yes: [],
+          no: ['fu_avoid_gore']
+        }
+      },
+      {
+        id: 'q15_hidden_gem',
+        text: '世界中で有名な大作より、知る人ぞ知る隠れた名作や作家性の強い作品にも出会いたい？',
+        weights: {
+          yes: { indie: 2, classic: -1 },
+          neutral: {},
+          no: { classic: 2 }
+        },
+        followUps: {
+          yes: [],
+          no: []
+        }
+      }
+    ];
+
+    const FOLLOWUP_QUESTIONS = {
+      fu_scifi_tone: {
+        id: 'fu_scifi_tone',
+        text: 'SFでも、派手なバトルより『メッセージ』や『ガタカ』のような知的・静謐なSFが好み？',
+        weights: {
+          yes: { scifi: 2, intellectual: 2, slow: 1 },
+          neutral: {},
+          no: { action: 2, scifi: 1, slow_burn: -1 }
+        }
+      },
+      fu_visual_art: {
+        id: 'fu_visual_art',
+        text: '物語の筋以上に、色彩や光・構図など「映像の美しさ」に魅了される？',
+        weights: {
+          yes: { visual: 3 },
+          neutral: {},
+          no: { visual: -1 }
+        }
+      },
+      fu_realism_depth: {
+        id: 'fu_realism_depth',
+        text: '劇的な事件が起きなくても、人の心の揺れや日常の機微を深く追う物語が好き？',
+        weights: {
+          yes: { realism: 2, slow: 2, emotional: 1 },
+          neutral: {},
+          no: { twist: 1, mystery: 1 }
+        }
+      },
+      fu_avoid_bleak: {
+        id: 'fu_avoid_bleak',
+        text: '救いがない重さや後味の悪さが残る結末より、希望や余韻が欲しい？',
+        weights: {
+          yes: { bleak: -3, bright: 1 },
+          neutral: {},
+          no: { bleak: 1, dark: 1 }
+        }
+      },
+      fu_avoid_gore: {
+        id: 'fu_avoid_gore',
+        text: '生々しい残酷描写や強い流血シーンが続く作品は苦手？',
+        weights: {
+          yes: { gore: -3 },
+          neutral: {},
+          no: { gore: 1 }
+        }
+      },
+      fu_avoid_horror: {
+        id: 'fu_avoid_horror',
+        text: '強い恐怖やホラー特有のゾッとする演出は、あまり得意ではない？',
+        weights: {
+          yes: { horror_fear: -3 },
+          neutral: {},
+          no: { horror_fear: 1, dark: 1 }
+        }
+      },
+      fu_avoid_abstract: {
+        id: 'fu_avoid_abstract',
+        text: '意味や解釈が抽象的すぎて、説明が少ない映画は置いてけぼりになりやすい？',
+        weights: {
+          yes: { abstract: -3, twist: 1 },
+          neutral: {},
+          no: { abstract: 1, surreal: 2 }
+        }
+      },
+      fu_slow_burn_taste: {
+        id: 'fu_slow_burn_taste',
+        text: '展開がゆっくりで静かな映画を観ると、途中で眠くなったり退屈しやすい？',
+        weights: {
+          yes: { slow_burn: -3, action: 1 },
+          neutral: {},
+          no: { slow_burn: 2, slow: 2 }
+        }
+      },
+      fu_action_taste: {
+        id: 'fu_action_taste',
+        text: 'アクション映画でも、単なる格闘や銃撃より「熱いドラマや絆」があるとより燃える？',
+        weights: {
+          yes: { action: 2, emotional: 2, friendship: 1 },
+          neutral: {},
+          no: { action: 2, visual: 1 }
+        }
+      },
+      fu_solitude_taste: {
+        id: 'fu_solitude_taste',
+        text: '孤独や内面世界、一人の時間に寄り添う静かなドラマに共感する？',
+        weights: {
+          yes: { solitude: 3, slow: 1 },
+          neutral: {},
+          no: { friendship: 2, bright: 1 }
+        }
+      },
+      fu_music_taste: {
+        id: 'fu_music_taste',
+        text: '音楽映画やミュージカル、印象的なスコアが心に残る作品が好き？',
+        weights: {
+          yes: { music: 3 },
+          neutral: {},
+          no: { music: -1 }
+        }
+      },
+      fu_mystery_style: {
+        id: 'fu_mystery_style',
+        text: '謎解きでも、重苦しい犯罪よりウィットや会話の面白さがある方が好み？',
+        weights: {
+          yes: { humor: 2, twist: 1, bright: 1 },
+          neutral: {},
+          no: { dark: 2, mystery: 2 }
+        }
+      },
+      fu_clarify_ambiguous: {
+        id: 'fu_clarify_ambiguous',
+        text: '観終わったあとに、心に残る「余韻」や「感情の揺れ」が一番大切だと思う？',
+        weights: {
+          yes: { emotional: 2, visual: 1, music: 1 },
+          neutral: {},
+          no: { intellectual: 2, twist: 1 }
+        }
+      }
+    };
+
+    const MAX_TOTAL_QUESTIONS = 20;
+    const MAX_FOLLOWUPS = 5;
+
+    // 状態管理
+    let baseCursor = 0;
+    let followUpUsed = 0;
+    let neutralStreak = 0;
+    let userScores = {};
+    let askedIds = new Set();
+    let followUpQueue = [];
+    let currentQuestion = null;
+    let currentResults = [];
+
+    // DOM参照
+    const startScreen = document.getElementById('start-screen');
+    const questionScreen = document.getElementById('question-screen');
+    const resultScreen = document.getElementById('result-screen');
+    const questionStage = document.getElementById('question-stage');
+    const questionTextEl = document.getElementById('question-text');
+    const viewerArchetypeEl = document.getElementById('viewer-archetype');
+    const profileSummaryEl = document.getElementById('profile-summary');
+    const moviesContainer = document.getElementById('movies-container');
+    const toastEl = document.getElementById('toast');
+
+    function enqueueFollowUps(ids) {
+      if (!Array.isArray(ids)) return;
+      ids.forEach((id) => {
+        if (FOLLOWUP_QUESTIONS[id] && !askedIds.has(id) && !followUpQueue.includes(id)) {
+          followUpQueue.push(id);
+        }
+      });
+    }
+
+    function getNextQuestion() {
+      const totalAsked = askedIds.size;
+      if (totalAsked >= MAX_TOTAL_QUESTIONS) return null;
+
+      // 「△」が2回続いたら、余韻・軸を確認する適応フォローアップを優先挿入
+      if (neutralStreak >= 2 && followUpUsed < MAX_FOLLOWUPS) {
+        enqueueFollowUps(['fu_clarify_ambiguous', 'fu_visual_art']);
+      }
+
+      // フォローアップ枠が残っており、キューがある場合は優先出題
+      while (followUpQueue.length > 0 && followUpUsed < MAX_FOLLOWUPS) {
+        const nextId = followUpQueue.shift();
+        const fq = FOLLOWUP_QUESTIONS[nextId];
+        if (fq && !askedIds.has(fq.id)) {
+          followUpUsed++;
+          askedIds.add(fq.id);
+          return fq;
+        }
+      }
+
+      // 残りの基本質問から未出題のものを順に出題
+      while (baseCursor < BASE_QUESTIONS.length) {
+        const bq = BASE_QUESTIONS[baseCursor++];
+        if (!askedIds.has(bq.id)) {
+          askedIds.add(bq.id);
+          return bq;
+        }
+      }
+
+      // 基本質問が終わっていても20問未満かつフォローアップ枠が残っていれば追加出題
+      const remainingFollowUps = Object.values(FOLLOWUP_QUESTIONS).filter((q) => !askedIds.has(q.id));
+      if (remainingFollowUps.length > 0 && followUpUsed < MAX_FOLLOWUPS) {
+        const extra = remainingFollowUps[0];
+        followUpUsed++;
+        askedIds.add(extra.id);
+        return extra;
+      }
+
+      return null;
+    }
+
+    function startDiagnosis() {
+      baseCursor = 0;
+      followUpUsed = 0;
+      neutralStreak = 0;
+      userScores = {};
+      askedIds = new Set();
+      followUpQueue = [];
+      currentResults = [];
+
+      startScreen.classList.add('hidden');
+      resultScreen.classList.add('hidden');
+      questionScreen.classList.remove('hidden');
+      questionScreen.classList.add('fade-enter');
+
+      currentQuestion = getNextQuestion();
+      renderCurrentQuestion();
+    }
+
+    function renderCurrentQuestion() {
+      if (!currentQuestion) {
+        showResults();
+        return;
+      }
+      questionTextEl.textContent = currentQuestion.text;
+      questionStage.classList.remove('fade-exit');
+      questionStage.classList.add('fade-enter');
+    }
+
+    function handleAnswer(answerKey) {
+      if (!currentQuestion) return;
+
+      if (answerKey === 'neutral') {
+        neutralStreak++;
+      } else {
+        neutralStreak = 0;
+      }
+
+      const weightMap = currentQuestion.weights[answerKey] || {};
+      for (const [tag, val] of Object.entries(weightMap)) {
+        userScores[tag] = (userScores[tag] || 0) + val;
+      }
+
+      if (currentQuestion.followUps && currentQuestion.followUps[answerKey]) {
+        enqueueFollowUps(currentQuestion.followUps[answerKey]);
+      }
+
+      questionStage.classList.remove('fade-enter');
+      questionStage.classList.add('fade-exit');
+
+      setTimeout(() => {
+        currentQuestion = getNextQuestion();
+        if (currentQuestion) {
+          renderCurrentQuestion();
+        } else {
+          showResults();
+        }
+      }, 170);
+    }
+
+    function determineArchetype() {
+      const candidates = [
+        { key: 'mystery_intel', label: '知的ミステリー＆構成美シネフィル', score: (userScores.intellectual || 0) + (userScores.twist || 0) + (userScores.mystery || 0) },
+        { key: 'drama_empathy', label: '人間ドラマ＆余韻の探求者', score: (userScores.emotional || 0) + (userScores.realism || 0) + (userScores.friendship || 0) },
+        { key: 'scifi_surreal', label: '幻想・SFイマジネーション派', score: (userScores.scifi || 0) + (userScores.surreal || 0) + (userScores.visual || 0) },
+        { key: 'romance_music', label: '旋律と感情のロマンティスト', score: (userScores.romance || 0) + (userScores.music || 0) + (userScores.bright || 0) },
+        { key: 'action_drive', label: '疾走感＆カタルシス重視派', score: (userScores.action || 0) + (userScores.humor || 0) + (userScores.classic || 0) }
+      ];
+      candidates.sort((a, b) => b.score - a.score);
+      return candidates[0].score > 0 ? candidates[0].label : 'フラット＆バランス型シネフィル';
+    }
+
+    function buildPersonalReason(movie) {
+      const matchedPoints = [];
+      if ((userScores.intellectual || 0) >= 2 && (movie.tags.intellectual || 0) > 0) matchedPoints.push('知的な構成');
+      if ((userScores.twist || 0) >= 2 && (movie.tags.twist || 0) > 0) matchedPoints.push('展開の妙');
+      if ((userScores.mystery || 0) >= 2 && (movie.tags.mystery || 0) > 0) matchedPoints.push('謎の深さ');
+      if ((userScores.emotional || 0) >= 2 && (movie.tags.emotional || 0) > 0) matchedPoints.push('感情の揺さぶり');
+      if ((userScores.realism || 0) >= 2 && (movie.tags.realism || 0) > 0) matchedPoints.push('リアルな人間描写');
+      if ((userScores.romance || 0) >= 2 && (movie.tags.romance || 0) > 0) matchedPoints.push('繊細な恋の機微');
+      if ((userScores.friendship || 0) >= 2 && (movie.tags.friendship || 0) > 0) matchedPoints.push('人とのつながり');
+      if ((userScores.scifi || 0) >= 2 && (movie.tags.scifi || 0) > 0) matchedPoints.push('SF的な想像力');
+      if ((userScores.surreal || 0) >= 2 && (movie.tags.surreal || 0) > 0) matchedPoints.push('独創的な世界観');
+      if ((userScores.visual || 0) >= 2 && (movie.tags.visual || 0) > 0) matchedPoints.push('映像美');
+      if ((userScores.music || 0) >= 2 && (movie.tags.music || 0) > 0) matchedPoints.push('音楽の印象');
+      if ((userScores.action || 0) >= 2 && (movie.tags.action || 0) > 0) matchedPoints.push('疾走感');
+      if ((userScores.humor || 0) >= 2 && (movie.tags.humor || 0) > 0) matchedPoints.push('ユーモア');
+      if ((userScores.indie || 0) >= 2 && (movie.tags.indie || 0) > 0) matchedPoints.push('作家性');
+
+      const prefix = matchedPoints.length > 0
+        ? `あなたの回答から見える「${matchedPoints.slice(0, 2).join('」と「')}」への嗜好に照らすと、`
+        : '今回の回答バランスから導き出した結果、';
+
+      return `${prefix}${movie.reasonFocus}`;
+    }
+
+    function calculateTopThree() {
+      const scored = ALL_MOVIES.map((movie) => {
+        let score = 0;
+        let maxWeight = 0;
+        let avoidancePenalty = 0;
+
+        for (const [tag, weight] of Object.entries(movie.tags || {})) {
+          const uVal = userScores[tag] || 0;
+          score += uVal * weight;
+          maxWeight += Math.max(2, Math.abs(uVal)) * Math.abs(weight);
+        }
+
+        // 苦手・NG要素（avoidTags）の厳密な減点・フィルタリング
+        for (const [avoidTag, avoidWeight] of Object.entries(movie.avoidTags || {})) {
+          const uVal = userScores[avoidTag] || 0;
+          if (avoidWeight < 0 && uVal < 0) {
+            const penalty = Math.abs(uVal) * Math.abs(avoidWeight) * 2.4;
+            avoidancePenalty += penalty;
+          }
+        }
+
+        // 作品ごとの独自性・完成度ボーナス（微調整）
+        const craftBonus = ((movie.tags.visual || 0) + (movie.tags.music || 0) + (movie.tags.emotional || 0)) * 0.15;
+        const netScore = score - avoidancePenalty + craftBonus;
+
+        const normalized = netScore / Math.max(10, maxWeight * 0.6);
+        const rawMatch = 77 + Math.max(-18, Math.min(21, normalized * 20)) - Math.min(26, avoidancePenalty * 1.4);
+        const matchScore = Math.max(55, Math.min(99, Math.round(rawMatch)));
+
+        return {
+          ...movie,
+          netScore,
+          avoidancePenalty,
+          matchScore,
+          specificReason: buildPersonalReason(movie)
+        };
+      });
+
+      scored.sort((a, b) => b.netScore - a.netScore);
+
+      // 異なる魅力・パックの多様性を保ちつつ上位3本を選出
+      const selected = [];
+      const usedPacks = new Set();
+
+      for (const item of scored) {
+        if (selected.length >= 3) break;
+        if (selected.length === 2 && usedPacks.size === 1 && usedPacks.has(item.pack)) {
+          continue;
+        }
+        selected.push(item);
+        usedPacks.add(item.pack);
+      }
+
+      if (selected.length < 3) {
+        for (const item of scored) {
+          if (!selected.includes(item)) {
+            selected.push(item);
+            if (selected.length >= 3) break;
+          }
+        }
+      }
+
+      return selected;
+    }
+
+    function showResults() {
+      questionScreen.classList.add('hidden');
+      resultScreen.classList.remove('hidden');
+      resultScreen.classList.add('fade-enter');
+
+      const archetype = determineArchetype();
+      currentResults = calculateTopThree();
+
+      viewerArchetypeEl.textContent = `VIEWER TYPE：${archetype}`;
+      profileSummaryEl.textContent = `全${ALL_MOVIES.length}作品（コア・ドラマ/ミステリー・SF/ファンタジー・クラシック）のプールから、あなたの好みと避けたい要素を照合し、相性の高い3本を選出しました。`;
+
+      const rankBadges = [
+        'from-champagneLight via-champagne to-champagneDark text-obsidian',
+        'from-zinc-200 via-zinc-400 to-zinc-600 text-obsidian',
+        'from-amber-600 via-amber-800 to-stone-900 text-ivory'
+      ];
+
+      moviesContainer.innerHTML = currentResults.map((movie, idx) => {
+        const rank = idx + 1;
+        return `
+          <article class="rounded-2xl bg-charcoal/95 border border-rim p-5 sm:p-7 shadow-xl hover:border-champagne/40 transition-colors">
+            <div class="flex flex-wrap items-start justify-between gap-4 mb-4">
+              <div class="flex items-start gap-3 sm:gap-4">
+                <div class="flex-shrink-0 w-11 h-11 rounded-xl bg-gradient-to-br ${rankBadges[idx]} flex flex-col items-center justify-center font-bold shadow">
+                  <span class="text-[9px] leading-none opacity-80">RANK</span>
+                  <span class="text-lg leading-none font-display">${rank}</span>
+                </div>
+                <div>
+                  <h3 class="text-xl sm:text-2xl font-serif font-bold text-ivory leading-snug">${movie.title}</h3>
+                  <p class="text-xs sm:text-sm text-ash font-display tracking-wide mt-0.5">${movie.originalTitle}</p>
+                </div>
+              </div>
+
+              <div class="flex items-baseline gap-1 px-3.5 py-1.5 rounded-full bg-panel border border-champagne/40">
+                <span class="text-[11px] text-ash mr-1">一致度</span>
+                <span class="text-lg sm:text-xl font-bold text-champagne font-mono">${movie.matchScore}</span>
+                <span class="text-xs text-champagne">/100</span>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap gap-2 text-xs text-zinc-300 mb-4">
+              <span class="px-2.5 py-1 rounded-md bg-panel border border-rim">${movie.year}</span>
+              <span class="px-2.5 py-1 rounded-md bg-panel border border-rim">${movie.country}</span>
+              <span class="px-2.5 py-1 rounded-md bg-panel border border-champagne/25 text-champagneLight">${movie.genre}</span>
+            </div>
+
+            <div class="pt-3 border-t border-rim/70">
+              <p class="text-[11px] font-bold text-champagne tracking-wider mb-1">あなたにおすすめする理由</p>
+              <p class="text-sm text-zinc-200 leading-relaxed">${movie.specificReason}</p>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function buildShareText() {
+      const archetype = determineArchetype();
+      const top1 = currentResults[0];
+      const top2 = currentResults[1];
+      const top3 = currentResults[2];
+
+      const lines = [
+        `🎬 映画好み診断【${archetype}】`,
+        `運命の1位は『${top1.title}』（一致度 ${top1.matchScore}/100）`,
+        '',
+        `1位：『${top1.title}』（${top1.matchScore}点）`,
+        `2位：『${top2.title}』（${top2.matchScore}点）`,
+        `3位：『${top3.title}』（${top3.matchScore}点）`,
+        '',
+        `あなたの好みも診断してみて👇`,
+        ...(APP_SHARE_URL ? [APP_SHARE_URL] : []),
+        `by ${CREATOR_HANDLE} #映画診断 #おすすめ映画`
+      ];
+
+      return lines.join('\n');
+    }
+
+    function showToast(message) {
+      toastEl.textContent = message;
+      toastEl.classList.remove('opacity-0');
+      setTimeout(() => {
+        toastEl.classList.add('opacity-0');
+      }, 2200);
+    }
+
+    document.getElementById('start-btn').addEventListener('click', startDiagnosis);
+    document.getElementById('retry-btn').addEventListener('click', startDiagnosis);
+
+    document.querySelectorAll('.answer-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        handleAnswer(btn.getAttribute('data-answer'));
+      });
+    });
+
+    document.getElementById('share-x-btn').addEventListener('click', () => {
+      if (!currentResults.length) return;
+      const encoded = encodeURIComponent(buildShareText());
+      window.open(`https://twitter.com/intent/tweet?text=${encoded}`, '_blank', 'noopener,noreferrer');
+    });
+
+    document.getElementById('copy-btn').addEventListener('click', () => {
+      if (!currentResults.length) return;
+      const text = buildShareText();
+      const helper = document.createElement('textarea');
+      helper.value = text;
+      helper.style.position = 'fixed';
+      helper.style.opacity = '0';
+      document.body.appendChild(helper);
+      helper.select();
+      try {
+        document.execCommand('copy');
+        showToast('クリップボードにコピーしました');
+      } catch (err) {
+        console.error('Copy failed:', err);
+        showToast('コピーに失敗しました');
+      }
+      document.body.removeChild(helper);
+    });
+
+    const followLink = document.getElementById('follow-creator-link');
+    if (followLink) {
+      followLink.href = CREATOR_URL;
+    }
+  </script>
+</body>
+</html>
